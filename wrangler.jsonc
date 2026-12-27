@@ -1,6 +1,6 @@
 {
   "name": "long-mode-2512",
-  "main": "sr/index.js",
+  "main": "index.js",
   "compatibility_date": "2026-12-27",
   "assets": {
     "directory": "./public",
