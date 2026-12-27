@@ -27,3 +27,4 @@ If you have questions you can check out the [Users’ guide](working-copy://manu
 misbehaving or missing critical features write me at [anders@workingcopy.app](mailto:anders@workingcopy.app).
 
 ![Anders Borum](/examples/anders.png)
+Test update
