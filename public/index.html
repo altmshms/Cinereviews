@@ -1,1 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineReviews</title>
+<style>*{box-sizing:border-box}:root{--ink:#171717;--muted:#777;--line:#e9e9e9}
+html{scroll-behavior:smooth}body{margin:0;background:#fafaf8;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;text-align:center;padding:17px;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}header b{font-size:14px;letter-spacing:5px;font-weight:800}
+#feed,#page{max-width:760px;margin:0 auto;background:#fff;min-height:100vh}#feed{padding:12px 0 100px}#status{margin:8px 16px 18px;padding:11px 13px;font-size:12px;border:1px solid var(--line);border-radius:10px;color:#555;background:#fcfcfb}
+.sec{margin:25px 16px 13px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#555;font-weight:800}
+.tr{display:flex;gap:12px;overflow-x:auto;padding:0 16px 9px;scrollbar-width:none;scroll-snap-type:x mandatory}.tr::-webkit-scrollbar{display:none}.tc{flex:0 0 clamp(150px,42vw,190px);width:clamp(150px,42vw,190px);min-width:clamp(150px,42vw,190px);scroll-snap-align:start;cursor:pointer}
+.tp{width:100%;aspect-ratio:4/3;height:auto;flex:none;background-size:cover;background-position:center;background-color:#e8e8e5;color:#fff;display:flex;align-items:flex-end;padding:9px;border-radius:9px;font-size:12px;font-weight:800;box-shadow:0 3px 12px #0001}
+.tc span{display:block;margin-top:8px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tc small{color:var(--muted);font-size:11px}
+.post{border-top:1px solid var(--line);margin-top:23px;padding-top:14px}.top{display:flex;justify-content:space-between;gap:12px;padding:0 16px 12px}.top .l{min-width:0}.top .l b{font-size:16px;display:block;font-weight:750}.top .l div{font-size:12px;color:var(--muted);margin-top:4px}.top .r{text-align:right;font-size:11px;color:#555}.top .r small{display:block;color:#999;font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+.poster{width:calc(100% - 32px);max-width:420px;margin:0 auto;aspect-ratio:2/3;height:auto;background-size:cover;background-position:center top;background-color:#ececea;color:#fff;display:flex;align-items:flex-end;padding:18px;font-size:26px;font-weight:800;border-radius:12px;cursor:pointer;box-shadow:0 3px 14px #00000012}
+@media(min-width:600px){.poster{max-width:360px}}
+.line{display:flex;align-items:center;gap:2px;padding:8px 12px 0;min-height:46px;overflow:hidden}.act{background:transparent;border:0;color:#333;font-size:12px;padding:9px 7px;margin:0;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer}.act svg{width:18px;height:18px;vertical-align:middle;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.6}.act.on{color:#c23b50}.act.on svg{fill:#c23b50;stroke:#c23b50}.sp{flex:1}
+.pick{display:flex;align-items:center;gap:2px;padding-left:6px}.pick i{font-style:normal;font-size:26px;color:#d2d2ce;padding:0 3px;cursor:pointer}.pick i.on{color:#e2a900}.pick u{text-decoration:none;font-size:18px;color:#777;padding:0 8px}
+.muted{color:var(--muted);font-size:12px;line-height:1.6}.credit{text-align:center;color:#999;font-size:10px;padding:26px 20px 8px;line-height:1.6}
+#page{display:none;padding:0 0 100px;min-height:100vh}.pad{padding:0 18px}.hero{position:relative;width:100%;height:clamp(260px,68vw,460px);background-size:cover;background-position:center;background-color:#242424;color:#fff;display:flex;align-items:flex-end;padding:22px}.hero:after{content:"";position:absolute;inset:20% 0 0;background:linear-gradient(transparent,#000d)}.hero h1{position:relative;z-index:2;margin:0;font-size:clamp(27px,7vw,38px);line-height:1.08}
+.back{position:absolute;top:14px;left:14px;z-index:3;background:#fff;color:#111;border:0;border-radius:30px;padding:10px 15px;margin:0;font-size:11px}.facts{display:flex;gap:22px;flex-wrap:wrap;padding:16px 18px 4px;font-size:12px}.facts span{color:#888}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:18px;padding:0 18px;position:sticky;top:49px;background:#fff;z-index:4}.tabs div{flex:1;text-align:center;padding:14px 0;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#999;border-bottom:2px solid transparent;cursor:pointer}.tabs div.on{color:#111;border-bottom-color:#111;font-weight:800}
+.rev{border-top:1px solid var(--line);padding:14px 0}.rev b{font-size:13px}.rev .s{font-size:12px;color:#c18b00;margin-left:7px;letter-spacing:1px}.cast{display:flex;flex-wrap:wrap;gap:14px}.cm{width:76px;font-size:11px;line-height:1.3}.cm div{width:76px;height:88px;background:#eee;background-size:cover;background-position:center;margin-bottom:6px;border-radius:8px}
+input,select,textarea{width:100%;padding:13px 14px;margin-top:9px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#111;font-size:15px;font-family:inherit}textarea{height:100px;resize:vertical}
+button,.btn{border:0;border-radius:9px;background:#171717;color:#fff;font-size:12px;font-weight:750;letter-spacing:.8px;text-transform:uppercase;padding:13px 16px;margin:8px 8px 0 0;display:inline-block;text-decoration:none;font-family:inherit;cursor:pointer}.plain{background:#f1f1ee;color:#222}
+.mini{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.mini .sw{width:48px;height:68px;background:#eee;background-size:cover;background-position:center;flex:none;border-radius:6px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:66px;display:flex;justify-content:space-around;align-items:center;background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav div{flex:1;text-align:center;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#999;cursor:pointer}nav div svg{display:block;margin:0 auto 4px;width:21px;height:21px;fill:none;stroke:#999;stroke-width:1.6}nav div.on{color:#111;font-weight:800}nav div.on svg{stroke:#111}.empty{padding:18px 16px;color:#777;font-size:13px}
 
+/* Keep the playing trailer pinned below the site header while the detail page scrolls. */
+.trailer-sticky{position:sticky;top:58px;z-index:18;background:#fff;padding:0 0 8px;width:calc(100% + 36px);margin-left:-18px;margin-right:-18px}
+.trailer-sticky .trailer-frame{width:100%;aspect-ratio:16/9}
+.trailer-sticky iframe{display:block;width:100%;height:100%;border:0}
+/* Keep the average rating directly beside the title. */
+.title-rating{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap;padding-top:1px}
+.title-rating h2{min-width:0;line-height:1.2}
+.title-avg{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:1px solid #ead9a7;background:#fffaf0;color:#9b6b00;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800;line-height:1}
+.detail-content{position:relative}
+.action-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.action-row .btn{margin:0}
+.ott-btn,.ott-status{font-size:11px;letter-spacing:.04em;white-space:normal;line-height:1.25}
+.ott-status{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:#777;background:#fff}
+</style>
+</head>
+<body>
+<header><b>CINEREVIEWS</b></header>
+<div id="feed"></div>
+<div id="page"></div>
+<nav id="nav"></nav>
+<script>
+// Paste a working TMDB key between the quote marks. Do not retype the quote marks.
+// It can be the short API Key, or the long Read Access Token.
+var CINEMETA_BASE = "https://v3-cinemeta.strem.io";
+
+var IC={
+star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+comment:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>',
+share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
+search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>',
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9H3z"/></svg>',
+user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg>'
+};
+
+function F(t,d,l,g,c,yr,tr){return {t:t,d:d,l:l,g:g,c:c,yr:yr,tr:tr,rt:"",story:"",cast:[],trailer:"",img:"",wide:""};}
+var movies=[];
+var series=[];
+var catalogReady=false;
+var selectedYear=new Date().getFullYear();
+
+var codes="Afghanistan:93,Albania:355,Algeria:213,Argentina:54,Armenia:374,Australia:61,Austria:43,Azerbaijan:994,Bahrain:973,Bangladesh:880,Belarus:375,Belgium:32,Bhutan:975,Bolivia:591,Bosnia and Herzegovina:387,Brazil:55,Brunei:673,Bulgaria:359,Cambodia:855,Cameroon:237,Canada:1,Chile:56,China:86,Colombia:57,Costa Rica:506,Croatia:385,Cuba:53,Cyprus:357,Czech Republic:420,Denmark:45,Dominican Republic:1,Ecuador:593,Egypt:20,El Salvador:503,Estonia:372,Ethiopia:251,Fiji:679,Finland:358,France:33,Georgia:995,Germany:49,Ghana:233,Greece:30,Guatemala:502,Hong Kong:852,Hungary:36,Iceland:354,India:91,Indonesia:62,Iran:98,Iraq:964,Ireland:353,Israel:972,Italy:39,Jamaica:1,Japan:81,Jordan:962,Kazakhstan:7,Kenya:254,Kuwait:965,Kyrgyzstan:996,Laos:856,Latvia:371,Lebanon:961,Libya:218,Lithuania:370,Luxembourg:352,Malaysia:60,Maldives:960,Malta:356,Mauritius:230,Mexico:52,Mongolia:976,Morocco:212,Myanmar:95,Namibia:264,Nepal:977,Netherlands:31,New Zealand:64,Nigeria:234,Norway:47,Oman:968,Pakistan:92,Panama:507,Paraguay:595,Peru:51,Philippines:63,Poland:48,Portugal:351,Qatar:974,Romania:40,Russia:7,Saudi Arabia:966,Serbia:381,Singapore:65,Slovakia:421,Slovenia:386,South Africa:27,South Korea:82,Spain:34,Sri Lanka:94,Sweden:46,Switzerland:41,Taiwan:886,Tanzania:255,Thailand:66,Tunisia:216,Turkey:90,Uganda:256,Ukraine:380,United Arab Emirates:971,United Kingdom:44,United States:1,Uruguay:598,Uzbekistan:998,Venezuela:58,Vietnam:84,Yemen:967,Zambia:260,Zimbabwe:263".split(",").map(function(x){return x.split(":");});
+var cities={"India":"Mumbai,Delhi,Bengaluru,Hyderabad,Chennai,Kolkata,Pune,Ahmedabad,Jaipur,Lucknow,Kochi,Chandigarh,Bhopal,Indore,Patna,Nagpur,Surat,Goa","United States":"New York,Los Angeles,Chicago,Houston,Dallas,San Francisco,Seattle,Boston,Atlanta,Edison","United Kingdom":"London,Birmingham,Manchester,Leicester,Leeds,Glasgow","United Arab Emirates":"Dubai,Abu Dhabi,Sharjah,Ajman","Canada":"Toronto,Vancouver,Montreal,Calgary,Brampton","Australia":"Sydney,Melbourne,Brisbane,Perth","Saudi Arabia":"Riyadh,Jeddah,Dammam","Pakistan":"Karachi,Lahore,Islamabad","Nepal":"Kathmandu,Pokhara","Singapore":"Singapore"};
+
+function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f;}catch(e){return f;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var users=load("v15users",[]),me=load("v15me",null),reviews=load("v15reviews",{}),fires=load("v15fires",{});
+var otp="",pending=null,signup=false,picking=-1,statusMsg="",tab="about",wst=0,MAXC=300;
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function bgp(u){return u?"background-image:url('"+u+"')":"";}
+function short(n){if(n>=1000000)return (n/1000000).toFixed(1).replace(".0","")+"M";if(n>=1000)return (n/1000).toFixed(1).replace(".0","")+"K";return String(n);}
+function rlist(i){return movies[i]?(reviews[movies[i].t]||[]):[];}
+function avgNum(i){var r=rlist(i);if(!r.length)return 0;return r.reduce(function(a,b){return a+b.s;},0)/r.length;}
+function commentCount(i){return rlist(i).filter(function(x){return x.x;}).length;}
+function fireList(i){return fires[movies[i].t]||[];}
+function fireOn(i){return !!me&&fireList(i).indexOf(me.phone)!==-1;}
+function mine(i){if(!me)return null;return rlist(i).filter(function(x){return x.p===me.phone;})[0]||null;}
+function stars(n){return "★".repeat(n)+"☆".repeat(5-n);}
+
+function setNav(w){
+$("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="searchPage()">'+IC.search+'Search</div><div class="'+(w==="h"?"on":"")+'" onclick="home()">'+IC.home+'Home</div><div class="'+(w==="p"?"on":"")+'" onclick="menu()">'+IC.user+'Profile</div>';
+}
+
+function lineHtml(i){
+var r=rlist(i),left;
+if(picking===i){
+var mineNow=mine(i);
+left='<div class="pick"><span class="muted" style="margin-right:5px">Your rating</span>'+[1,2,3,4,5].map(function(n){return '<i class="'+(mineNow&&mineNow.s>=n?'on':'')+'" onclick="rate('+i+','+n+')">★</i>';}).join("")+'<u onclick="stopPick()">✕</u></div>';
+}else{
+left='<button class="act" onclick="startPick('+i+')">'+IC.star+(r.length?avgNum(i).toFixed(1)+' · '+short(r.length):'Rate')+'</button>';
+}
+return left+(picking===i?'':'<button class="act" onclick="movie('+i+')">'+IC.comment+short(commentCount(i))+'</button><button class="act'+(fireOn(i)?' on':'')+'" onclick="toggleFire('+i+')">'+IC.heart+short(fireList(i).length)+'</button><div class="sp"></div><button class="act" onclick="share('+i+')">'+IC.share+'</button>');
+}
+function refreshLine(i){var e=$("line"+i);if(e)e.innerHTML=lineHtml(i);}
+function startPick(i){
+if(!me){auth(false);return;}
+var old=picking;picking=i;if(old>=0&&old!==i)refreshLine(old);refreshLine(i);
+}
+function stopPick(){var old=picking;picking=-1;if(old>=0)refreshLine(old);}
+function rate(i,n){
+if(!me){auth(false);return;}
+var k=movies[i].t;reviews[k]=rlist(i);var existing=mine(i);
+if(existing){existing.s=n;existing.n=me.name;}
+else{reviews[k].unshift({n:me.name,p:me.phone,s:n,x:""});}
+save("v15reviews",reviews);picking=-1;refreshLine(i);
+if($("page").style.display!=="none")drawMovie(i);
+}
+
+function home(){
+picking=-1;setNav("h");$("page").style.display="none";$("feed").style.display="block";
+if(!catalogReady){$("feed").innerHTML='<div id="status">Loading movies and series…</div><div class="empty">Your ratings and reviews stay saved in this browser.</div>';return;}
+// Keep a single indexable list so movie and series cards share the same rating/review actions.
+series.forEach(function(s){if(!movies.some(function(m){return m.id===s.id;}))movies.push(s);});
+var film=movies.filter(function(m){return m.type!=="series";}),shows=movies.filter(function(m){return m.type==="series";});
+function rail(title,arr){return '<div class="sec">'+title+'</div><div class="tr">'+arr.slice(0,30).map(function(m){return '<div class="tc" onclick="movieById(\''+m.id+'\')"><div class="tp" style="'+bgp(m.img)+'">'+(m.img?'':esc(m.t))+'</div><span>'+esc(m.t)+'</span><small>'+esc(m.yr||"")+'</small></div>';}).join('')+'</div>';}
+function posts(list){return list.slice(0,40).map(function(m){var i=movies.indexOf(m);return '<div class="post"><div class="top"><div class="l"><b>'+esc(m.t)+'</b><div>'+esc(m.g)+'</div></div><div class="r"><small>'+(m.type==="series"?'Series':'IMDb')+'</small>'+esc(String(m.imdbRating||m.yr||"—"))+'</div></div><div class="poster" style="'+bgp(m.img)+'" onclick="movie('+i+')">'+(m.img?'':esc(m.t))+'</div><div class="line" id="line'+i+'">'+lineHtml(i)+'</div></div>';}).join('');}
+var html=rail("Popular movies",film)+rail("Popular series",shows);
+html+='<div class="sec">Movie reviews</div>'+posts(film);
+html+='<div class="sec">Series reviews</div>'+posts(shows);
+html+='<div class="credit">Movie and series metadata from TMDB / Cinemeta. Ratings and reviews are currently saved in this browser.</div>';
+$("feed").innerHTML=html;
+}
+function mapMeta(x,type){
+return {id:x.id,type:type,t:x.name||x.title||"Untitled",d:x.releaseInfo||x.release_date||x.first_air_date||x.year||"Release date unavailable",yr:x.year||String(x.release_date||x.first_air_date||x.releaseInfo||"").slice(0,4),l:x.language||x.original_language||"Not specified",g:(x.genres||[]).join(", ")||"Genre not listed",c:(x.cast||[]).join(", "),rt:x.runtime||"",story:x.description||x.overview||"",cast:[],trailer:"",img:x.poster||(x.poster_path?"https://image.tmdb.org/t/p/w500"+x.poster_path:""),wide:x.background||(x.backdrop_path?"https://image.tmdb.org/t/p/w1280"+x.backdrop_path:""),imdbRating:x.imdbRating||"",videos:[],tmdbOnly:true};
+}
+function movieById(id){var all=movies.concat(series),m=all.filter(function(x){return x.id===id;})[0];if(!m)return;var i=movies.indexOf(m);if(i<0){movies.push(m);i=movies.length-1;}movie(i);}
+function toggleFire(i){
+if(!me){auth(false);return;}
+var k=movies[i].t;fires[k]=fires[k]||[];
+var at=fires[k].indexOf(me.phone);
+if(at===-1)fires[k].push(me.phone);else fires[k].splice(at,1);
+save("v15fires",fires);refreshLine(i);
+}
+function share(i){
+var m=movies[i],text=m.t+" releases "+m.d+". Rate it on CineReviews!";
+if(navigator.share){navigator.share({title:m.t,text:text}).catch(function(){});}
+else{alert(text);}
+}
+function show(html,navKey){$("feed").style.display="none";$("page").style.display="block";$("page").innerHTML=html;setNav(navKey||"");window.scrollTo(0,0);}
+function link(text,url,cls){return '<a class="btn '+(cls||"")+'" target="_blank" rel="noopener" href="'+url+'">'+text+'</a>';}
+function find(q){return "https://www.google.com/search?q="+encodeURIComponent(q);}
+
+function searchPage(){
+show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">Search</div><input id="sq" placeholder="Title, language, genre or star" oninput="doSearch()"><div id="sr"></div></div>',"s");
+doSearch();$("sq").focus();
+}
+function doSearch(){
+var q=$("sq").value.trim().toLowerCase(),all=movies.concat(series);
+var out=all.filter(function(m){return !q||(m.t+" "+m.l+" "+m.g+" "+m.c).toLowerCase().indexOf(q)!==-1;});
+$("sr").innerHTML=out.length?out.map(function(m){return '<div class="mini" onclick="movieById(\''+m.id+'\')"><div class="sw" style="'+bgp(m.img)+'"></div><div><b>'+esc(m.t)+'</b><div class="muted">'+esc(m.yr||"")+' · '+esc(m.l)+'</div></div></div>';}).join(""):'<p class="muted">Nothing found. Try another word.</p>';
+}
+function movie(i,t){
+if(t)tab=t;else tab="reviews";
+drawMovie(i);
+var m=movies[i];
+if(m&&!m._full){m._full=true;getFullMeta(m).then(function(){if($("page").style.display!=="none")drawMovie(i);});}
+}
+function drawMovie(i){
+var m=movies[i];
+var hero='<div class="hero" style="'+bgp(m.wide||m.img)+'"><button class="back" onclick="home()">Back</button><h1>'+(m.wide||m.img?'':esc(m.t))+'</h1></div>';
+var trailer='<div class="sec" style="margin-left:0">Official trailer</div>'+renderTrailer(m);
+var userAvg=rlist(i).length?avgNum(i).toFixed(1):"—";var head='<div class="pad detail-content"><div class="title-rating"><h2 style="margin:16px 0 4px;font-size:22px">'+esc(m.t)+'</h2><span class="title-avg">★ '+userAvg+'</span></div><div class="muted">'+esc(m.g)+' · '+esc(m.l)+'</div>'+trailer;
+var book='<div class="pad"><div class="sec" style="margin-left:0">In theatres</div><div class="action-row">'+link("BookMyShow",find(m.t+" tickets BookMyShow"))+link("District",find(m.t+" tickets District"))+tmdbProviderHtml(m)+'</div></div>';
+var facts='<div class="facts"><div><span>Release</span><br>'+m.d+'</div><div><span>Runtime</span><br>'+(m.rt?m.rt+" min":"not listed")+'</div><div><span>Rating</span><br>'+(rlist(i).length?avgNum(i).toFixed(1)+" / 5":"none yet")+'</div></div>';
+var tabs='<div class="tabs"><div class="'+(tab==="reviews"?"on":"")+'" onclick="movie('+i+',\'reviews\')">Reviews</div><div class="'+(tab==="cast"?"on":"")+'" onclick="movie('+i+',\'cast\')">Cast</div><div class="'+(tab==="about"?"on":"")+'" onclick="movie('+i+',\'about\')">About</div></div>';
+var body;
+if(tab==="about"){
+body='<div class="pad" style="padding-top:16px"><div class="sec" style="margin-left:0">Story</div><p style="font-size:14px;line-height:1.6">'+(m.story?esc(m.story):'To be updated.')+'</p><div class="sec" style="margin-left:0">Details</div><p style="font-size:13px;line-height:1.8">Release date: '+esc(m.d)+'<br>Genre: '+esc(m.g)+'<br>Language: '+esc(m.l)+'</p></div>';
+}else if(tab==="cast"){
+body='<div class="pad" style="padding-top:16px">'+(m.cast.length?'<div class="cast">'+m.cast.map(function(c){return '<div class="cm"><div style="'+bgp(c.img)+'"></div>'+esc(c.name)+'<br><span class="muted">'+esc(c.role||"")+'</span></div>';}).join("")+'</div>':(m.c?'<p style="font-size:14px;line-height:1.7">Starring: '+esc(m.c)+'</p><p class="muted">Full cast to be updated.</p>':'<p class="muted">Cast to be updated.</p>'))+'</div>';
+}else{
+var r=rlist(i);
+var write=!me?'<button onclick="auth(false)">Log in to review</button>':(mine(i)&&mine(i).x?'<p class="muted">You already reviewed this film.</p>':'<div class="sec" style="margin-left:0">Write a review</div><p class="muted">Posting as '+esc(me.name)+'</p>'+(mine(i)?'':'<div class="pick" id="wp" style="padding:0">'+[1,2,3,4,5].map(function(n){return '<i onclick="wstar('+n+')">★</i>';}).join("")+'</div>')+'<textarea id="txt" maxlength="'+MAXC+'" oninput="cnt()" placeholder="What did you think?"></textarea><div class="muted" id="cn">'+MAXC+' characters left</div><button onclick="writeReview('+i+')">Post review</button>');
+body='<div class="pad" style="padding-top:16px">'+write+'<div class="sec" style="margin-left:0">'+short(commentCount(i))+' reviews</div>'+(commentCount(i)?"":'<p class="muted">No written reviews yet.</p>')+r.filter(function(x){return x.x;}).map(function(x){return '<div class="rev"><b>'+esc(x.n)+'</b><span class="s">'+stars(x.s)+'</span><div style="font-size:14px;line-height:1.5;margin-top:4px">'+esc(x.x)+'</div></div>';}).join("")+'</div>';
+}
+show(hero+head+book+facts+tabs+body+'</div>',"");
+}
+function cnt(){var n=MAXC-$("txt").value.length;$("cn").textContent=n+" characters left";}
+function wstar(n){wst=n;var s=$("wp").children;for(var i=0;i<5;i++)s[i].className=i<n?"on":"";}
+function writeReview(i){
+var text=$("txt").value.trim().slice(0,MAXC),k=movies[i].t,m=mine(i);
+if(!text){alert("Please write something");return;}
+if(m){m.x=text;}
+else{
+if(!wst){alert("Tap a star first");return;}
+reviews[k]=rlist(i);reviews[k].unshift({n:me.name,p:me.phone,s:wst,x:text});
+}
+wst=0;save("v15reviews",reviews);movie(i,"reviews");
+}
+
+function menu(){
+show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">Profile</div>'+(me?'<p>Signed in as '+esc(me.name)+'</p><button onclick="logout()">Log out</button>':'<button onclick="auth(false)">Log in</button><button class="plain" onclick="auth(true)">Sign up</button>')+'<div class="sec" style="margin-left:0;margin-top:28px">About</div><button class="plain" onclick="info(0)">Privacy policy</button><br><button class="plain" onclick="info(1)">Terms and conditions</button><br><button class="plain" onclick="info(2)">Data safety</button></div>',"p");
+}
+function logout(){me=null;save("v15me",me);home();}
+function info(n){
+var p=[["Privacy policy","We collect your name, email, phone, date of birth, gender, country, city and reviews. Only your name and reviews are public. We do not sell your details. You can ask us to delete your data."],["Terms and conditions","Give true details. One account per person and one review per film. No abuse, spam or unmarked spoilers. We may remove reviews that break these rules."],["Data safety","This demo keeps details only in your browser. The live app needs a secure server, encrypted connections and real SMS verification."]][n];
+show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">'+p[0]+'</div><p style="font-size:14px;line-height:1.6">'+p[1]+'</p><p class="muted">Placeholder text. Have a lawyer check it before launch.</p></div>',"p");
+}
+
+function opts(a){return a.map(function(x){return '<option>'+x+'</option>';}).join("");}
+function auth(isNew){
+signup=isNew;otp="";
+var country='<select id="co" onchange="place()"><option value="">Select country</option>'+opts(codes.map(function(c){return c[0];}))+'</select>';
+var phone='<select id="cc">'+codes.map(function(c){return '<option value="+'+c[1]+'">+'+c[1]+' '+c[0]+'</option>';}).join("")+'</select><input id="ph" type="tel" placeholder="Phone number">';
+show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">'+(isNew?"Sign up":"Log in")+'</div>'+(isNew?'<input id="nm" placeholder="Full name"><input id="em" type="email" placeholder="Email address">':'')+country+(isNew?'<select id="ci"><option value="">Select city</option></select>':'')+phone+(isNew?'<p class="muted">Date of birth</p><input id="db" type="date"><select id="ge"><option value="">Gender</option>'+opts(["Male","Female","Prefer not to say"])+'</select><p class="muted">By signing up you accept the Terms and Privacy policy in Profile.</p>':'')+'<div id="ot"></div><button id="go" onclick="send()">Send OTP</button></div>',"p");
+}
+function place(){
+var c=$("co").value;
+for(var i=0;i<codes.length;i++)if(codes[i][0]===c)$("cc").selectedIndex=i;
+if($("ci"))$("ci").innerHTML='<option value="">Select city</option>'+opts((cities[c]?cities[c].split(","):[]).concat("Other"));
+}
+function send(){
+var num=$("ph").value.replace(/\D/g,""),phone=$("cc").value+num;
+if(!$("co").value||num.length<6||num.length>14){alert("Choose your country and enter a valid number");return;}
+var old=users.filter(function(u){return u.phone===phone;})[0];
+if(signup){
+if(old){alert("Number already registered. Please log in.");return;}
+if(!$("nm").value.trim()||!/^\S+@\S+\.\S+$/.test($("em").value)||!$("ci").value||!$("db").value||!$("ge").value){alert("Please fill in all fields correctly");return;}
+pending={name:$("nm").value.trim(),email:$("em").value,phone:phone,country:$("co").value,city:$("ci").value,dob:$("db").value,gender:$("ge").value};
+}else{
+if(!old){alert("No account found. Please sign up.");return;}
+pending=old;
+}
+otp=String(Math.floor(100000+Math.random()*900000));
+$("ot").innerHTML='<p>Demo OTP: <b>'+otp+'</b></p><input id="code" type="tel" placeholder="Enter OTP">';
+$("go").textContent="Verify";$("go").onclick=verify;
+}
+function verify(){
+if($("code").value.trim()!==otp){alert("Wrong code");return;}
+if(signup){users.push(pending);save("v15users",users);}
+me=pending;save("v15me",me);home();
+}
+
+
+// Secure TMDB access through a Netlify Function. The secret is never exposed in this HTML.
+function tmdbRequest(imdbId,type,title,year){
+  var q="imdb_id="+encodeURIComponent(imdbId||"")+
+    "&type="+encodeURIComponent(type||"movie")+
+    "&title="+encodeURIComponent(title||"")+
+    "&year="+encodeURIComponent(year||"")+"&region=IN";
+  return fetch("/api/tmdb?"+q)
+    .then(function(r){return r.json().then(function(data){if(!r.ok)throw new Error(data.detail||data.error||"TMDB lookup unavailable");return data;});});
+}
+function renderTrailer(m){
+  var yt=m.trailer;
+  if(!yt)return '<p class="muted">Official trailer is not available to embed for this title yet.</p>';
+  return '<div class="trailer-sticky"><div class="trailer-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:0;overflow:hidden;margin-top:12px"><iframe width="100%" height="100%" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(yt)+'?rel=0" title="Trailer for '+esc(m.t)+'" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>';
+}
+function tmdbProviderHtml(m){
+  if(!m.tmdbProviders||!m.tmdbProviders.length){
+    return '<span class="ott-status">OTT: Not listed in India</span>';
+  }
+  var names=m.tmdbProviders.map(function(p){return esc(p);}).join(", ");
+  return '<a class="btn plain ott-btn" target="_blank" rel="noopener" href="'+(m.tmdbLink||find(m.t+" watch online"))+'">OTT: '+names+'</a>';
+}
+
+// ---- Cinemeta catalog and detail data ----
+function cinemetaGet(path){return fetch(CINEMETA_BASE+path,{headers:{accept:"application/json"}}).then(function(r){if(!r.ok)throw new Error("Cinemeta request failed ("+r.status+")");return r.json();});}
+function getCatalog(type,year){return fetch("/api/catalog?type="+encodeURIComponent(type)+"&year="+encodeURIComponent(year)).then(function(r){if(!r.ok)throw new Error("TMDB latest catalog unavailable");return r.json();}).then(function(data){return (data.results||[]).map(function(x){return mapMeta(x,type);});});}
+function changeYear(y){selectedYear=parseInt(y,10)||new Date().getFullYear();loadAll(selectedYear);}
+function getFullMeta(m){return cinemetaGet("/meta/"+m.type+"/"+m.id+".json").then(function(data){
+var d=data.meta||{};m.story=d.description||m.story;m.img=d.poster||m.img;m.wide=d.background||m.wide;
+m.rt=d.runtime?parseInt(String(d.runtime).replace(/\D/g,""),10)||"":m.rt;
+m.cast=(d.cast||[]).map(function(x){return typeof x==="string"?{name:x,role:"",img:""}:{name:x.name||"",role:x.character||"",img:x.profile||""};});
+m.c=(d.cast||[]).map(function(x){return typeof x==="string"?x:x.name;}).join(", ");
+m.videos=d.videos||[];var yt=m.videos.filter(function(v){return v.youtubeId;})[0];if(yt)m.trailer=yt.youtubeId;
+// Verified official Warner Bros. trailer fallback for Dune: Part Two.
+if(/dune\s*:?\s*part\s*two/i.test(m.t))m.trailer="Way9Dexny3w";
+m.g=(d.genres||[]).join(", ")||m.g;
+return tmdbRequest(m.id,m.type,m.t,m.yr).then(function(tm){
+  var detail=tm.details||{};
+  if(detail.runtime)m.rt=detail.runtime;
+  if(detail.overview&&!m.story)m.story=detail.overview;
+  if(detail.release_date)m.d=detail.release_date;
+  if(detail.first_air_date)m.d=detail.first_air_date;
+  var vids=(detail.videos&&detail.videos.results)||[];
+  var trailer=vids.filter(function(v){return v.site==="YouTube"&&v.type==="Trailer"&&v.official!==false;})[0]||vids.filter(function(v){return v.site==="YouTube"&&(v.type==="Trailer"||v.type==="Teaser");})[0];
+  if(trailer)m.trailer=trailer.key;
+  if(!m.trailer && /dune\s*:?\s*part\s*two/i.test(m.t))m.trailer="Way9Dexny3w";
+  var country=(detail["watch/providers"]&&detail["watch/providers"].results&&detail["watch/providers"].results.IN)||{};
+  var prov=[].concat(country.flatrate||[],country.rent||[],country.buy||[]);
+  m.tmdbProviders=prov.filter(function(p,i,a){return a.findIndex(function(q){return q.provider_id===p.provider_id;})===i;}).map(function(p){return p.provider_name;});
+  m.tmdbLink=country.link||"";
+  m.tmdbId=detail.id||null;
+  return m;
+}).catch(function(){return m;});
+}).catch(function(){return tmdbRequest("",m.type,m.t,m.yr).then(function(tm){var d=tm.details||{};var vids=(d.videos&&d.videos.results)||[];var tr=vids.filter(function(v){return v.site==="YouTube"&&v.type==="Trailer";})[0];if(tr)m.trailer=tr.key;if(d.runtime)m.rt=d.runtime;if(d.overview)m.story=d.overview;var region=(d["watch/providers"]&&d["watch/providers"].results&&d["watch/providers"].results.IN)||{};m.tmdbProviders=[].concat(region.flatrate||[],region.rent||[],region.buy||[]).map(function(p){return p.provider_name;});m.tmdbLink=region.link||"";return m;}).catch(function(){return m;});});}
+function loadAll(year){
+$("feed").innerHTML='<div id="status">Connecting to Cinemeta…</div>';
+Promise.all([getCatalog("movie",year||selectedYear),getCatalog("series",year||selectedYear)]).then(function(result){movies=result[0];series=result[1];catalogReady=true;home();})
+.catch(function(err){$("feed").innerHTML='<div id="status">Could not load the catalog. '+esc(err.message||"Please try again.")+'</div><div class="empty"><button onclick="loadAll()">Retry</button></div>';});
+}
+home();
+loadAll();
+</script>
+</body>
+</html>
