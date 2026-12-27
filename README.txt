@@ -41,3 +41,4 @@ IMPORTANT SCOPE:
   storage implementation (e.g. Durable Objects or D1) after the catalog is working.
 - Any TMDB outage or invalid key will still be reported by the API; this migration removes
   the Netlify dependency, not TMDB's own availability limits.
+Cloudflare first build trigger
