@@ -99,6 +99,26 @@ async function catalog(request, env) {
   }
 }
 
+
+async function personDetails(request, env) {
+  const key = env.TMDB_API_KEY;
+  if (!key) return json(500, { error: "TMDB_API_KEY is not configured." });
+  const id = new URL(request.url).searchParams.get("id");
+  if (!/^\d+$/.test(String(id || ""))) return json(400, { error: "A valid TMDB person id is required." });
+  const { headers, queryAuth } = tmdbAuth(key);
+  const base = "https://api.themoviedb.org/3";
+  try {
+    const [person, credits] = await Promise.all([
+      tmdbRequest(`${base}/person/${id}?${queryAuth.replace(/^&/, "")}`, headers),
+      tmdbRequest(`${base}/person/${id}/combined_credits?${queryAuth.replace(/^&/, "")}`, headers)
+    ]);
+    const cast = (credits.cast || []).slice().sort((a,b) => String(b.release_date || b.first_air_date || "").localeCompare(String(a.release_date || a.first_air_date || "")));
+    return json(200, { person, credits: { cast } }, 300);
+  } catch (error) {
+    return json(502, { error: "Could not load actor profile from TMDB.", detail: String(error.message || error) });
+  }
+}
+
 async function details(request, env) {
   const key = env.TMDB_API_KEY;
   if (!key) return json(500, { error: "TMDB_API_KEY is not configured in Cloudflare Worker Secrets." });
@@ -154,24 +174,6 @@ async function details(request, env) {
       error: "TMDB request failed",
       detail: String(error.message || error)
     });
-  }
-}
-
-async function personDetails(request, env) {
-  const key = env.TMDB_API_KEY;
-  if (!key) return json(500, { error: "TMDB_API_KEY is not configured." });
-  const id = String(new URL(request.url).searchParams.get("id") || "");
-  if (!/^\\d{1,12}$/.test(id)) return json(400, { error: "A valid TMDB person id is required." });
-  const { headers, queryAuth } = tmdbAuth(key);
-  const base = "https://api.themoviedb.org/3";
-  try {
-    const [person, credits] = await Promise.all([
-      tmdbRequest(`${base}/person/${id}?append_to_response=external_ids${queryAuth}`, headers),
-      tmdbRequest(`${base}/person/${id}/combined_credits${queryAuth}`, headers)
-    ]);
-    return json(200, { person, credits }, 900);
-  } catch (error) {
-    return json(502, { error: "TMDB person lookup failed", detail: String(error.message || error) });
   }
 }
 
