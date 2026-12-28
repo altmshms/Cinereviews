@@ -308,6 +308,21 @@ nav div{font-size:8px;letter-spacing:1px}
 .news-save{position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;margin:0!important;padding:9px 15px!important;min-width:94px!important;border:1px solid #d7d7d4!important;background:#f5f5f2!important;color:#222!important;border-radius:22px!important;font-size:13px!important;font-weight:800!important;visibility:visible!important;opacity:1!important}
 .news-published{display:block!important;text-align:right!important;font-size:12px!important;line-height:1.35!important;font-weight:650!important;color:#888!important;white-space:normal!important}
 
+
+/* Detail page: move release/runtime beside the hero poster; remove duplicate trailer/facts rows */
+.detail-hero{position:relative!important}
+.detail-hero-facts{position:absolute!important;right:14px!important;bottom:14px!important;z-index:4!important;display:flex!important;gap:8px!important;align-items:flex-end!important}
+.detail-hero-facts span{display:block!important;padding:7px 9px!important;border-radius:9px!important;background:#111b!important;color:#fff!important;font-size:10px!important;line-height:1.35!important;backdrop-filter:blur(5px)!important}
+.detail-hero-facts strong{font-size:12px!important;font-weight:800!important;color:#fff!important}
+.detail-trailer-meta{display:none!important}
+.facts{display:none!important}
+/* Cine News: publisher identity on the image; compact save action below */
+.news-publisher-badge{position:relative!important;z-index:3!important;display:inline-flex!important;align-items:center!important;align-self:flex-start!important;margin:0 0 12px!important;padding:7px 11px!important;border-radius:8px!important;background:#111d!important;color:#fff!important;text-decoration:none!important;font-size:11px!important;font-weight:850!important;letter-spacing:.5px!important;max-width:85%!important}
+.news-source{font-size:13px!important;line-height:1.35!important}
+.news-actions{min-width:92px!important;gap:6px!important}
+.news-save{min-width:74px!important;padding:7px 11px!important;font-size:11px!important;border-radius:18px!important}
+.news-published{font-size:11px!important}
+
 </style>
 </head>
 <body>
@@ -585,7 +600,7 @@ function loadCineNews(force){
 function drawCineNews(){
   var box=$("cineNewsFeed");if(!box)return;
   if(!cineNewsArticles.length){box.innerHTML='<div class="news-empty">No new stories are available right now. Please check again shortly.</div>';return;}
-  box.innerHTML=cineNewsArticles.map(function(a,i){var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var image='<div class="news-image">'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="news-image-shade"></div><span class="news-image-category">'+esc(a.category||'Entertainment')+'</span><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source">'+esc(a.source)+' · <a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Original article ↗</a></div><div class="news-actions"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><span class="news-published">'+esc(date)+'</span></div></div></article>';}).join('');
+  box.innerHTML=cineNewsArticles.map(function(a,i){var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var publisherHome='';try{publisherHome=new URL(a.url).origin;}catch(e){}var image='<div class="news-image">'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="news-image-shade"></div><a class="news-publisher-badge" href="'+esc(publisherHome||a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(a.source||'Publisher')+' ↗</a><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><span class="news-published">'+esc(date)+'</span></div></div></article>';}).join('');
 }
 function openNewsArticle(i){
   var a=cineNewsArticles[i];if(!a)return;var layer=$("newsReader");
@@ -616,13 +631,13 @@ if(m&&!m._full){m._full=true;getFullMeta(m).then(function(){if($("page").style.d
 }
 function drawMovie(i){
 var m=movies[i];
-var hero='<div class="hero" style="'+bgp(m.wide||m.img)+'"><button class="back" onclick="backToFeed()">Back</button><h1>'+(m.wide||m.img?'':esc(m.t))+'</h1></div>';
+var hero='<div class="hero detail-hero" style="'+bgp(m.wide||m.img)+'"><button class="back" onclick="backToFeed()">Back</button><div class="detail-hero-facts"><span>Release<br><strong>'+esc(m.d||"Not listed")+'</strong></span><span>Runtime<br><strong>'+(m.rt?esc(m.rt)+" min":"Not listed")+'</strong></span></div><h1>'+(m.wide||m.img?'':esc(m.t))+'</h1></div>';
 var detailKey=trailerReactionKey(m);var detailStats=trailerCommunityCounts[detailKey]||{views:0};
-var trailerMeta='<div class="detail-trailer-meta"><span class="trailer-view-count" id="detail-trailer-views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.7 7.9 8 5.8 12 5.8S19.3 7.9 12 18 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="views-label">'+Number(detailStats.views||0).toLocaleString()+' views</span></span><span class="detail-release">'+esc(trailerReleaseLabel(m))+'</span></div>';
+var trailerMeta='';
 var trailer='<div class="sec" style="margin-left:0">Official trailer</div>'+renderTrailer(m)+trailerMeta;
 var userAvg=rlist(i).length?avgNum(i).toFixed(1):"—";var head='<div class="pad detail-content"><div class="title-rating"><h2 style="margin:16px 0 4px;font-size:22px">'+esc(m.t)+'</h2><span class="title-avg">★ '+userAvg+'</span></div><div class="muted">'+esc(m.g)+' · '+esc(m.l)+'</div>'+trailer;
 var book='<div class="pad"><div class="sec" style="margin-left:0">In theatres</div><div class="action-row detail-booking-row">'+link("BookMyShow",find(m.t+" tickets BookMyShow"),"compact-booking")+link("District",find(m.t+" tickets District"),"compact-booking")+tmdbProviderHtml(m)+'</div></div>';
-var facts='<div class="facts"><div><span>Release</span><br>'+m.d+'</div><div><span>Runtime</span><br>'+(m.rt?m.rt+" min":"not listed")+'</div><div><span>Rating</span><br>'+(rlist(i).length?avgNum(i).toFixed(1)+" / 5":"none yet")+'</div></div>';
+var facts='';
 var tabs='<div class="tabs"><div class="'+(tab==="reviews"?"on":"")+'" onclick="movie('+i+',\'reviews\')">Reviews</div><div class="'+(tab==="cast"?"on":"")+'" onclick="movie('+i+',\'cast\')">Cast</div><div class="'+(tab==="about"?"on":"")+'" onclick="movie('+i+',\'about\')">About</div></div>';
 var body;
 if(tab==="about"){
