@@ -39,5 +39,13 @@
         ]
       }
     }
+  },
+  "previews": {
+    "kv_namespaces": [
+      {
+        "binding": "TRAILER_DATA",
+        "id": "42be3e41f0cb489c9736956dad7c51a3"
+      }
+    ]
   }
 }
