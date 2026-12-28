@@ -375,6 +375,43 @@ nav div{font-size:8px;letter-spacing:1px}
 .news-source{flex:1 1 auto!important;min-width:0!important;font-size:12px!important}
 .news-published{display:none!important}
 
+
+/* CineReviews cast and actor-profile layout refinement */
+.cast{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px 14px!important;align-items:start!important;width:100%!important}
+.cast-profile-link{width:100%!important;min-width:0!important;max-width:none!important;align-items:stretch!important;gap:5px!important;font-size:13px!important;line-height:1.35!important}
+.cm-photo{width:100%!important;height:auto!important;aspect-ratio:4/5!important;min-height:0!important;border-radius:12px!important;background-size:cover!important;background-position:center!important;margin:0 0 3px!important}
+.cm-name{font-size:13px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+.cast-profile-link .muted{font-size:12px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+.cast-profile-page{padding:26px 18px 70px!important;text-align:center!important}
+.cast-profile-avatar-img{display:block;width:132px;height:164px;object-fit:cover;border-radius:14px;margin:12px auto 16px}
+.cast-profile-page h1{font-size:27px!important;line-height:1.15!important;margin:0 0 7px!important}
+.cast-profile-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid #e5e5e5;margin:24px 0 18px}
+.cast-profile-tab{border:0!important;border-radius:0!important;background:transparent!important;color:#888!important;padding:14px 8px!important;font-size:12px!important;font-weight:800!important;letter-spacing:2px!important;text-transform:uppercase!important}
+.cast-profile-tab.active{color:#111!important;border-bottom:3px solid #111!important}
+.cast-profile-about{font-size:15px;line-height:1.75;color:#444;text-align:left;padding:4px 2px 20px;white-space:pre-line}
+.cast-profile-facts{display:grid;grid-template-columns:1fr;gap:0;text-align:left;border-top:1px solid #eee}
+.cast-profile-facts span{display:flex;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid #eee}
+.cast-profile-facts b{font-size:12px;color:#777}
+.cast-profile-facts small{font-size:12px;color:#222;text-align:right}
+.known-for-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;text-align:left;padding-bottom:20px}
+.known-for-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;width:100%!important;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#171717!important;text-align:left!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+.known-for-poster{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;background:#eee center/cover no-repeat;border-radius:10px;color:#888;font-size:12px}
+.known-for-card b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.known-for-card small{font-size:11px;color:#888}
+@media(min-width:600px){.cast{grid-template-columns:repeat(4,minmax(0,1fr))!important}.known-for-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Publisher profile: source-specific live article feed */
+.publisher-feed-page{padding-bottom:42px!important}
+.publisher-feed-heading{margin:28px 0 14px;text-align:left;font-size:11px;font-weight:850;letter-spacing:3px;color:#666}
+.publisher-feed-list{display:flex;flex-direction:column;gap:0;text-align:left}
+.publisher-feed-card{display:grid;grid-template-columns:116px minmax(0,1fr);gap:13px;padding:13px 0;border-bottom:1px solid #e9e9e9;cursor:pointer}
+.publisher-feed-card>img,.publisher-feed-placeholder{width:116px;height:130px;object-fit:cover;border-radius:10px;background:#eee}
+.publisher-feed-placeholder{display:flex;align-items:center;justify-content:center;color:#999;font-size:10px;font-weight:800;letter-spacing:2px}
+.publisher-feed-copy{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.publisher-feed-copy small{font-size:10px;color:#888}
+.publisher-feed-copy b{font-size:14px;line-height:1.32;color:#171717}
+.publisher-feed-copy p{font-size:11px;line-height:1.4;color:#777;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.publisher-feed-copy span{margin-top:auto;font-size:11px;font-weight:750;color:#333}
 </style>
 </head>
 <body>
@@ -432,7 +469,7 @@ function rememberFeedScroll(){if(currentFeedTab&&$("feed")&&$("feed").style.disp
 function restoreFeedScroll(tab){var y=feedScrollPositions[tab]||0;try{y=Number(sessionStorage.getItem("cr_scroll_"+tab)||y)||0;}catch(e){}requestAnimationFrame(function(){window.scrollTo(0,y);});} 
 window.addEventListener("scroll",function(){if($("page")&&$("page").style.display==="none"&&$("feed")&&$("feed").style.display!=="none"){feedScrollPositions[currentFeedTab]=window.scrollY||window.pageYOffset||0;persistFeedState();}},{passive:true});
 window.addEventListener("pagehide",persistFeedState);
-function backToFeed(){var tab=detailReturnTab||"h";if(tab==="t")trailerPage(true);else if(tab==="n")cineNewsPage(true);else if(tab==="s")searchPage(true);else home(true);restoreFeedScroll(tab);}
+function backToFeed(){if(actorProfileReturn){var p=actorProfileReturn;actorProfileReturn=null;openCastProfile(p.id,p.name,p.tab);return;}var tab=detailReturnTab||"h";if(tab==="t")trailerPage(true);else if(tab==="n")cineNewsPage(true);else if(tab==="s")searchPage(true);else home(true);restoreFeedScroll(tab);}
 function setNav(w){
 $("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="searchPage()">'+IC.search+'Search</div><div class="'+(w==="n"?"on":"")+'" onclick="cineNewsPage()"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Cine News</div><div class="'+(w==="h"?"on":"")+'" onclick="home()">'+IC.home+'Home</div><div class="'+(w==="t"?"on":"")+'" onclick="trailerPage()"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM3 8l2-5h16l-2 5M8 3l3 5M15 3l3 5"/></svg>Trailer</div><div class="'+(w==="p"?"on":"")+'" onclick="menu()">'+IC.user+'Profile</div>';
 }
@@ -689,22 +726,100 @@ function drawCineNews(){
   if(!cineNewsArticles.length){box.innerHTML='<div class="news-empty">No new stories are available right now. Please check again shortly.</div>';return;}
   box.innerHTML=cineNewsArticles.map(function(a,i){var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var publisherHome='';try{publisherHome=new URL(a.url).origin;}catch(e){}var image='<div class="news-card-heading"><a class="news-publisher-heading" href="#" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(\''+esc(a.source||'Publisher').replace(/\\'/g,"\\\\'")+'\')">'+esc(a.source||'Publisher')+'</a><span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div> </div></div></article>';}).join('');
 }
-function openCastProfile(personId,name){
+var castProfileCache={};
+var actorProfileReturn=null;
+function renderCastProfileTab(layer,tab){
+  var state=castProfileCache[layer.dataset.personId];
+  if(!state)return;
+  state.tab=tab==="known"?"known":"about";
+  var aboutBtn='<button type="button" class="cast-profile-tab '+(state.tab==="about"?"active":"")+'" onclick="renderCastProfileTab(document.getElementById(\'newsReader\'),\'about\')">About</button>';
+  var knownBtn='<button type="button" class="cast-profile-tab '+(state.tab==="known"?"active":"")+'" onclick="renderCastProfileTab(document.getElementById(\'newsReader\'),\'known\')">Known For</button>';
+  var content;
+  if(state.tab==="about"){
+    content='<div class="cast-profile-about">'+esc(state.person.biography||"Biography is not available from TMDB.")+'</div>'+
+      '<div class="cast-profile-facts">'+
+      '<span><b>Born</b><small>'+esc(state.person.birthday||"Not listed")+'</small></span>'+
+      '<span><b>Birthplace</b><small>'+esc(state.person.place_of_birth||"Not listed")+'</small></span>'+
+      '<span><b>Department</b><small>'+esc(state.person.known_for_department||"Acting")+'</small></span></div>';
+  }else{
+    content=state.known.length?'<div class="known-for-grid">'+state.known.map(function(f){
+      var title=f.title||f.name||"Untitled",year=String((f.release_date||f.first_air_date||"").slice(0,4));
+      var poster=f.poster_path?'https://image.tmdb.org/t/p/w342'+f.poster_path:'';
+      return '<button type="button" class="known-for-card" onclick="openKnownForMovie('+Number(f.id||0)+',\''+esc(title).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\',\''+(f.media_type==="tv"?"series":"movie")+'\',\''+year+'\')">'+
+        '<span class="known-for-poster" style="'+(poster?'background-image:url('+poster+')':'')+'">'+(poster?'':'<span>No poster</span>')+'</span>'+
+        '<b>'+esc(title)+'</b><small>'+esc(year||"Year not listed")+'</small></button>';
+    }).join("")+'</div>':'<p class="muted">No filmography entries available.</p>';
+  }
+  var host=layer.querySelector("#castProfileTabContent");
+  if(host)host.innerHTML=content;
+  var tabs=layer.querySelector(".cast-profile-tabs");
+  if(tabs)tabs.innerHTML=aboutBtn+knownBtn;
+}
+function openKnownForMovie(tmdbId,title,type,year){
+  var layer=$("newsReader");
+  actorProfileReturn={id:layer.dataset.personId,name:layer.dataset.personName||"Cast member",tab:"known"};
+  layer.classList.remove("open");
+  var existing=movies.concat(series).filter(function(m){return (tmdbId&&String(m.tmdbId||m.id)===String(tmdbId))||String(m.t||"").toLowerCase()===String(title||"").toLowerCase();})[0];
+  if(existing){
+    var idx=movies.indexOf(existing);
+    if(idx<0){movies.push(existing);idx=movies.length-1;}
+    movie(idx,"reviews");return;
+  }
+  tmdbRequest("",type||"movie",title,year).then(function(data){
+    var d=data.details||{};
+    var m=mapMeta({id:d.id||tmdbId,title:d.title||d.name||title,release_date:d.release_date||d.first_air_date||"",poster:d.poster_path?"https://image.tmdb.org/t/p/w500"+d.poster_path:"",backdrop_path:d.backdrop_path,overview:d.overview,genres:(d.genres||[]).map(function(g){return g.name;}),original_language:d.original_language},type||"movie");
+    m.tmdbId=d.id||tmdbId||null;m._full=true;
+    if(d.credits&&d.credits.cast){m.cast=d.credits.cast.slice(0,30).map(function(c){return {id:c.id,name:c.name,role:c.character||"",img:c.profile_path?"https://image.tmdb.org/t/p/w185"+c.profile_path:""};});}
+    movies.push(m);movie(movies.length-1,"reviews");
+  }).catch(function(){
+    layer.classList.add("open");
+    var host=layer.querySelector("#castProfileTabContent");
+    if(host)host.innerHTML='<p class="muted">Could not open this title right now. Please try again.</p>';
+  });
+}
+function openCastProfile(personId,name,preferredTab){
   var layer=$("newsReader"),safeName=esc(name||"Cast member");
   layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div><div class="publisher-profile-page cast-profile-page"><div class="publisher-profile-avatar">★</div><h1>'+safeName+'</h1><div class="publisher-profile-type">Actor / Cast Profile</div><div class="publisher-profile-empty">Loading biography and filmography…</div></div>';
-  layer.dataset.personId=String(personId||"");layer.classList.add('open');layer.scrollTop=0;
-  if(!personId){layer.querySelector('.publisher-profile-empty').textContent='TMDB actor ID is not available for this cast entry.';return;}
-  fetch('/api/person?id='+encodeURIComponent(personId)).then(function(r){if(!r.ok)throw new Error('Actor profile unavailable');return r.json();}).then(function(data){
+  layer.dataset.personId=String(personId||"");layer.dataset.personName=String(name||"Cast member");layer.classList.add("open");layer.scrollTop=0;
+  if(!personId){layer.querySelector(".publisher-profile-empty").textContent="TMDB actor ID is not available for this cast entry.";return;}
+  fetch("/api/person?id="+encodeURIComponent(personId)).then(function(r){if(!r.ok)throw new Error("Actor profile unavailable");return r.json();}).then(function(data){
     if(layer.dataset.personId!==String(personId))return;
-    var d=data.person||{},credits=data.credits||{},known=(credits.cast||[]).slice(0,12),avatar=d.profile_path?'https://image.tmdb.org/t/p/w342'+d.profile_path:'';
-    var filmHtml=known.length?'<div class="sec" style="margin-left:0">Known for</div>'+known.map(function(f){return '<div class="mini"><div class="sw" style="'+(f.poster_path?'background-image:url(https://image.tmdb.org/t/p/w185'+f.poster_path+')':'')+'"></div><div><b>'+esc(f.title||f.name||'Untitled')+'</b><div class="muted">'+esc(f.character||f.job||'')+' · '+esc(String((f.release_date||f.first_air_date||'').slice(0,4)))+'</div></div></div>';}).join(''):'<p class="muted">No filmography entries available.</p>';
-    layer.querySelector('.publisher-profile-page').innerHTML=(avatar?'<img src="'+avatar+'" alt="" style="width:112px;height:140px;object-fit:cover;border-radius:12px">':'<div class="publisher-profile-avatar">★</div>')+'<h1>'+esc(d.name||name||'Cast member')+'</h1><div class="publisher-profile-type">'+esc((d.known_for_department||'Actor')+(d.place_of_birth?' · '+d.place_of_birth:''))+'</div><div class="publisher-profile-stats"><span><b>'+esc(String(known.length))+'</b><small>Credits shown</small></span><span><b>'+esc(d.birthday||'—')+'</b><small>Born</small></span></div><p class="news-reader-summary">'+esc(d.biography||'Biography is not available from TMDB.')+'</p>'+filmHtml;
-  }).catch(function(){if(layer.dataset.personId===String(personId)){var e=layer.querySelector('.publisher-profile-empty');if(e)e.textContent='Could not load this actor profile right now. Please try again.';}});
+    var d=data.person||{},credits=data.credits||{},known=(credits.cast||[]).filter(function(f){return f&&f.id;}).sort(function(a,b){return String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||""));}).slice(0,24);
+    var avatar=d.profile_path?"https://image.tmdb.org/t/p/w342"+d.profile_path:"";
+    castProfileCache[String(personId)]={person:d,known:known,tab:preferredTab||"about"};
+    layer.querySelector(".publisher-profile-page").innerHTML=
+      (avatar?'<img class="cast-profile-avatar-img" src="'+avatar+'" alt="'+esc(d.name||name||"Cast member")+'">':'<div class="publisher-profile-avatar">★</div>')+
+      '<h1>'+esc(d.name||name||"Cast member")+'</h1>'+
+      '<div class="publisher-profile-type">'+esc((d.known_for_department||"Actor")+(d.place_of_birth?" · "+d.place_of_birth:""))+'</div>'+
+      '<div class="publisher-profile-stats"><span><b>'+esc(String(known.length))+'</b><small>Credits shown</small></span><span><b>'+esc(d.birthday||"—")+'</b><small>Born</small></span></div>'+
+      '<div class="cast-profile-tabs"></div><div id="castProfileTabContent"></div>';
+    renderCastProfileTab(layer,preferredTab||"about");
+  }).catch(function(){
+    if(layer.dataset.personId===String(personId)){
+      var e=layer.querySelector(".publisher-profile-empty");
+      if(e)e.textContent="Could not load this actor profile right now. Please try again.";
+    }
+  });
 }
 function openPublisherProfile(name){
-  var layer=$("newsReader");
-  layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div><div class="publisher-profile-page"><div class="publisher-profile-avatar">▤</div><h1>'+esc(name)+'</h1><div class="publisher-profile-type">Media Publisher</div><div class="publisher-profile-stats"><span><b>0</b><small>Articles</small></span><span><b>—</b><small>Updates</small></span></div><div class="publisher-profile-empty">Publisher profile created. Its dedicated news feed will appear here as publisher articles are connected.</div></div>';
-  layer.classList.add('open');layer.scrollTop=0;
+  var layer=$("newsReader"),publisher=String(name||"Publisher");
+  var matches=(cineNewsArticles||[]).map(function(a,i){return {a:a,i:i};}).filter(function(x){return String(x.a.source||"").trim().toLowerCase()===publisher.trim().toLowerCase();});
+  var latest=matches.length?matches[0].a.publishedAt:"";
+  var feed=matches.length?matches.map(function(x){
+    var a=x.a,published=a.publishedAt?new Date(a.publishedAt):null;
+    var date=published&&!isNaN(published.getTime())?published.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}):"";
+    return '<article class="publisher-feed-card" onclick="openNewsArticle('+x.i+')">'+
+      (a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'<div class="publisher-feed-placeholder">CINE NEWS</div>')+
+      '<div class="publisher-feed-copy"><small>'+esc(date)+'</small><b>'+esc(a.title||"Untitled story")+'</b>'+
+      (a.summary?'<p>'+esc(a.summary)+'</p>':'')+
+      '<span>Read story ↗</span></div></article>';
+  }).join(""):'<div class="publisher-profile-empty">No articles from this publisher are available in the current feed yet. New matching stories will appear here when the Cine News feed updates.</div>';
+  layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div>'+
+    '<div class="publisher-profile-page publisher-feed-page"><div class="publisher-profile-avatar">▤</div><h1>'+esc(publisher)+'</h1>'+
+    '<div class="publisher-profile-type">Entertainment Publisher</div>'+
+    '<div class="publisher-profile-stats"><span><b>'+matches.length+'</b><small>Articles in feed</small></span><span><b>'+(latest?esc(new Date(latest).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})):"—")+'</b><small>Latest update</small></span></div>'+
+    '<div class="publisher-feed-heading">LATEST STORIES</div><div class="publisher-feed-list">'+feed+'</div></div>';
+  layer.dataset.publisherName=publisher;layer.classList.add("open");layer.scrollTop=0;
 }
 function openNewsArticle(i){
   var a=cineNewsArticles[i];if(!a)return;var layer=$("newsReader");
@@ -728,7 +843,7 @@ $("sr").innerHTML=out.length?out.map(function(m){return '<div class="mini" oncli
 }
 function movie(i,t){
 if($("page").style.display==="none"&&$("feed").style.display!=="none"){detailReturnTab=currentFeedTab;detailReturnScroll=window.scrollY||window.pageYOffset||0;feedScrollPositions[currentFeedTab]=detailReturnScroll;}
-if(t)tab=t;else tab="about";
+if(t)tab=t;else tab="reviews";
 drawMovie(i);
 var m=movies[i];
 if(m&&!m._full){m._full=true;getFullMeta(m).then(function(){if($("page").style.display!=="none")drawMovie(i);});}
