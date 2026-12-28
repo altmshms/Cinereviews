@@ -81,15 +81,15 @@ async function catalog(request, env) {
   const regionInput = String(p.get("region") || "IN").toUpperCase();
   const region = /^[A-Z]{2}$/.test(regionInput) ? regionInput : "IN";
   const key = `live:catalog:${region}:${type}`;
-  const force = p.get("refresh") === "1";
+  const force = p.has("refresh");
   if (env.TRAILER_DATA && !force) {
     const cached = await env.TRAILER_DATA.get(key, "json");
-    if (cached && cached.results && cached.results.length) return json(200,{...cached,cache:"scheduled"},300);
+    if (cached && cached.results && cached.results.length) return json(200,{...cached,cache:"scheduled"},force?0:300);
   }
   try {
     const data = await fetchCatalogLive(env,type,region);
     if (env.TRAILER_DATA) await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:21600});
-    return json(200,{...data,cache:"live"},300);
+    return json(200,{...data,cache:"live"},force?0:60);
   } catch(error) {
     if (env.TRAILER_DATA) {
       const stale = await env.TRAILER_DATA.get(key,"json");
@@ -138,7 +138,7 @@ async function details(request, env) {
     }
 
     const details = await tmdbRequest(
-      `${base}/${kind}/${match.id}?append_to_response=videos,watch/providers${queryAuth}`,
+      `${base}/${kind}/${match.id}?append_to_response=videos,watch/providers,credits${queryAuth}`,
       headers
     );
     const providers = (details["watch/providers"] &&
@@ -281,7 +281,7 @@ function rssItems(xml, feed) {
 async function fetchNewsLive(country) {
   const feeds = country === "IN" ? NEWS_FEEDS.filter(f=>f.region==="India"||f.region==="Global") : NEWS_FEEDS.filter(f=>f.region==="Global");
   const responses = await Promise.allSettled(feeds.map(async feed=>{
-    const res=await fetch(feed.url,{headers:{"user-agent":"CineReviews/1.0 (RSS reader)","accept":"application/rss+xml, application/xml, text/xml"},cf:{cacheTtl:300,cacheEverything:true}});
+    const res=await fetch(feed.url,{headers:{"user-agent":"CineReviews/1.0 (RSS reader)","accept":"application/rss+xml, application/xml, text/xml"}});
     if(!res.ok)throw new Error("RSS "+res.status);
     return rssItems(await res.text(),feed);
   }));
@@ -297,12 +297,12 @@ async function cineNews(request,env) {
   const force=p.has("refresh");
   if(env.TRAILER_DATA&&!force){
     const cached=await env.TRAILER_DATA.get(key,"json");
-    if(cached&&cached.articles)return json(200,{...cached,cache:"scheduled"},180);
+    if(cached&&cached.articles)return json(200,{...cached,cache:"scheduled"},force?0:180);
   }
   try{
     const data=await fetchNewsLive(country);
     if(env.TRAILER_DATA)await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:3600});
-    return json(200,{...data,cache:"live"},180);
+    return json(200,{...data,cache:"live"},force?0:30);
   }catch(error){
     if(env.TRAILER_DATA){
       const stale=await env.TRAILER_DATA.get(key,"json");
@@ -328,7 +328,7 @@ async function fetchYouTubeTrailers(env, country="IN") {
 async function cineTrailers(request,env) {
   const p=new URL(request.url).searchParams,country=(p.get("country")||"IN").toUpperCase(),force=p.has("refresh"),key=`live:trailers:${country}`;
   if(env.TRAILER_DATA&&!force){const cached=await env.TRAILER_DATA.get(key,"json");if(cached&&cached.results)return json(200,{...cached,cache:"scheduled"},300);}
-  try{const data=await fetchYouTubeTrailers(env,country);if(env.TRAILER_DATA&&data.configured)await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:10800});return json(200,{...data,cache:"live"},300);}
+  try{const data=await fetchYouTubeTrailers(env,country);if(env.TRAILER_DATA&&data.configured)await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:10800});return json(200,{...data,cache:"live"},force?0:60);}
   catch(error){if(env.TRAILER_DATA){const stale=await env.TRAILER_DATA.get(key,"json");if(stale&&stale.results)return json(200,{...stale,cache:"stale",warning:String(error.message||error)},60);}return json(502,{error:"Could not refresh official YouTube trailers.",detail:String(error.message||error)});}
 }
 
