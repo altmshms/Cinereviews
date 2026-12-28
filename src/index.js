@@ -232,6 +232,60 @@ async function trailerReactions(request, env) {
   return json(200, totals);
 }
 
+
+const NEWS_FEEDS = [
+  { source: "The Indian Express", region: "India", category: "Entertainment", url: "https://indianexpress.com/section/entertainment/feed/" },
+  { source: "The Indian Express", region: "India", category: "Bollywood", url: "https://indianexpress.com/section/entertainment/bollywood/feed/" },
+  { source: "The Indian Express", region: "India", category: "Hollywood", url: "https://indianexpress.com/section/entertainment/hollywood/feed/" },
+  { source: "The Indian Express", region: "India", category: "Tamil Cinema", url: "https://indianexpress.com/section/entertainment/tamil/feed/" },
+  { source: "The Indian Express", region: "India", category: "Telugu Cinema", url: "https://indianexpress.com/section/entertainment/telugu/feed/" },
+  { source: "The Indian Express", region: "India", category: "Malayalam Cinema", url: "https://indianexpress.com/section/entertainment/malayalam/feed/" },
+  { source: "Bollywood Hungama", region: "India", category: "Bollywood", url: "https://www.bollywoodhungama.com/rss/news.xml" },
+  { source: "ABP Live", region: "India", category: "Bollywood", url: "https://www.abplive.com/entertainment/bollywood/feed" },
+  { source: "Variety", region: "Global", category: "World Entertainment", url: "https://variety.com/feed/" },
+  { source: "The Hollywood Reporter", region: "Global", category: "Hollywood", url: "https://www.hollywoodreporter.com/feed/" }
+];
+function xmlText(value) {
+  return String(value || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/\s+/g, " ").trim();
+}
+function xmlTag(block, tag) {
+  const re = new RegExp("<(?:[\\w-]+:)?" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w-]+:)?" + tag + "\\s*>", "i");
+  const m = block.match(re); return m ? m[1] : "";
+}
+function rssItems(xml, feed) {
+  const blocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || xml.match(/<entry\b[\s\S]*?<\/entry>/gi) || [];
+  return blocks.map(block => {
+    const title = xmlText(xmlTag(block, "title"));
+    let url = xmlText(xmlTag(block, "link"));
+    if (!url) { const m = block.match(/<link[^>]+href=["']([^"']+)/i); url = m ? m[1] : ""; }
+    const description = xmlText(xmlTag(block, "description") || xmlTag(block, "summary") || xmlTag(block, "content"));
+    const date = xmlText(xmlTag(block, "pubDate") || xmlTag(block, "published") || xmlTag(block, "updated"));
+    let image = "";
+    const media = block.match(/<(?:media:content|media:thumbnail|enclosure)[^>]+(?:url|href)=["']([^"']+)["']/i);
+    const img = block.match(/<img[^>]+src=["']([^"']+)["']/i);
+    image = media ? media[1] : (img ? img[1] : "");
+    return { title, url, summary: description.slice(0, 650), publishedAt: date, image, source: feed.source, region: feed.region, category: feed.category };
+  }).filter(x => x.title && /^https:\/\//i.test(x.url));
+}
+async function cineNews(request) {
+  const p = new URL(request.url).searchParams;
+  const country = (p.get("country") || "IN").toUpperCase();
+  const feeds = country === "IN" ? NEWS_FEEDS.filter(f => f.region === "India" || f.region === "Global") : NEWS_FEEDS.filter(f => f.region === "Global");
+  const responses = await Promise.allSettled(feeds.map(async feed => {
+    const res = await fetch(feed.url, { headers: { "user-agent": "CineReviews/1.0 (RSS reader)", "accept": "application/rss+xml, application/xml, text/xml" }, cf: { cacheTtl: 1800, cacheEverything: true } });
+    if (!res.ok) throw new Error("RSS " + res.status);
+    return rssItems(await res.text(), feed);
+  }));
+  const articles = responses.flatMap(r => r.status === "fulfilled" ? r.value : []);
+  const unique = [...new Map(articles.map(a => [a.url, a])).values()];
+  unique.sort((a,b) => (Date.parse(b.publishedAt)||0) - (Date.parse(a.publishedAt)||0));
+  return json(200, { country, updatedAt: new Date().toISOString(), sources: [...new Set(unique.map(a => a.source))], articles: unique.slice(0, 70) }, 900);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -245,6 +299,7 @@ export default {
       });
     }
     if (url.pathname === "/api/catalog") return catalog(request, env);
+    if (url.pathname === "/api/news") return cineNews(request);
     if (url.pathname === "/api/tmdb") return details(request, env);
     if (url.pathname === "/api/trailer-reactions") return trailerReactions(request, env);
 
