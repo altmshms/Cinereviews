@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "deploy:preview": "wrangler deploy --env preview"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
