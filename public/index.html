@@ -147,6 +147,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:66px;display:flex;j
 }
 
 
+.person-hero{display:flex;align-items:center;gap:14px;margin:18px 0}.person-hero img{width:104px;height:132px;object-fit:cover;border-radius:12px;background:#eee}.person-hero h1{font-size:23px;margin:0 0 6px}.person-bio{font-size:13px;line-height:1.65;color:#555;white-space:pre-line;margin:14px 0 22px}.person-filmography{display:grid;grid-template-columns:1fr 1fr;gap:9px}.person-credit{padding:10px;border:1px solid #eee;border-radius:9px;min-width:0}.person-credit b{display:block;font-size:12px;line-height:1.35}.person-credit span{display:block;color:#888;font-size:10px;line-height:1.4;margin-top:4px}
 /* Cine News */
 .news-head{padding:18px 16px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .news-head h1{font-size:25px;margin:0;font-weight:850;letter-spacing:-.7px}.news-head p{margin:5px 0 0;color:#888;font-size:11px}
@@ -686,11 +687,20 @@ function drawCineNews(){
   if(!cineNewsArticles.length){box.innerHTML='<div class="news-empty">No new stories are available right now. Please check again shortly.</div>';return;}
   box.innerHTML=cineNewsArticles.map(function(a,i){var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var publisherHome='';try{publisherHome=new URL(a.url).origin;}catch(e){}var image='<div class="news-card-heading"><a class="news-publisher-heading" href="#" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(\''+esc(a.source||'Publisher').replace(/\\'/g,"\\\\'")+'\')">'+esc(a.source||'Publisher')+'</a><span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div> </div></div></article>';}).join('');
 }
-function openCastProfile(personId,name){
-  var layer=$("newsReader");
-  var safeName=esc(name||"Cast member");
-  layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div><div class="publisher-profile-page cast-profile-page"><div class="publisher-profile-avatar">★</div><h1>'+safeName+'</h1><div class="publisher-profile-type">Actor / Cast Profile</div><div class="publisher-profile-stats"><span><b>—</b><small>Known for</small></span><span><b>—</b><small>Credits</small></span></div><div class="publisher-profile-empty">Cast profile created. Biography, filmography and photos will be added here.</div></div>';
-  layer.dataset.personId=String(personId||"");layer.classList.add('open');layer.scrollTop=0;
+function openCastProfile(personId){
+  var layer=$("newsReader"),pid=Number(personId);
+  if(!pid)return;
+  layer.dataset.personId=String(pid);
+  layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div><div class="publisher-profile-page cast-profile-page"><div class="news-empty">Loading actor profile…</div></div>';
+  layer.classList.add('open');layer.scrollTop=0;
+  fetch('/api/person?id='+encodeURIComponent(pid),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('Actor profile unavailable');return r.json();}).then(function(data){
+    if(layer.dataset.personId!==String(pid))return;
+    var person=data.person||{},credits=(data.credits&&data.credits.cast)||[];
+    var photo=person.profile_path?'https://image.tmdb.org/t/p/w500'+person.profile_path:'';
+    var known=credits.slice().sort(function(a,b){return (b.popularity||0)-(a.popularity||0);}).slice(0,12);
+    var film=known.map(function(x){var title=x.title||x.name||'Untitled',year=String(x.release_date||x.first_air_date||'').slice(0,4),kind=x.media_type==='tv'?'Series':'Movie';return '<div class="person-credit"><b>'+esc(title)+'</b><span>'+esc(kind)+(year?' · '+esc(year):'')+(x.character?' · '+esc(x.character):'')+'</span></div>';}).join('');
+    layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div><div class="publisher-profile-page cast-profile-page"><div class="person-hero">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(person.name||'Actor')+'">':'<div class="publisher-profile-avatar">★</div>')+'<div><h1>'+esc(person.name||'Cast member')+'</h1><div class="publisher-profile-type">'+esc(person.known_for_department||'Actor')+(person.place_of_birth?' · '+esc(person.place_of_birth):'')+'</div></div></div><div class="person-bio">'+esc(person.biography||'Biography is not available yet.')+'</div><div class="sec" style="margin-left:0">Known for / Filmography</div><div class="person-filmography">'+(film||'<p class="muted">No filmography available.</p>')+'</div></div>';
+  }).catch(function(){if(layer.dataset.personId===String(pid))layer.querySelector('.cast-profile-page').innerHTML='<p class="news-empty">Could not load this actor profile. Please try again.</p>';});
 }
 function openPublisherProfile(name){
   var layer=$("newsReader");
@@ -738,7 +748,7 @@ var body;
 if(tab==="about"){
 body='<div class="pad" style="padding-top:16px"><div class="sec" style="margin-left:0">Story</div><p style="font-size:14px;line-height:1.6">'+(m.story?esc(m.story):'To be updated.')+'</p><div class="sec" style="margin-left:0">Details</div><p style="font-size:13px;line-height:1.8">Release date: '+esc(m.d)+'<br>Genre: '+esc(m.g)+'<br>Language: '+esc(m.l)+'</p></div>';
 }else if(tab==="cast"){
-body='<div class="pad" style="padding-top:16px">'+(m.cast.length?'<div class="cast">'+m.cast.map(function(c){return '<button type="button" class="cm cast-profile-link" onclick="openCastProfile(\''+String(c.id||"")+'\',\''+esc(c.name).replace(/\\'/g,"\\\\'")+'\')"><span class="cm-photo" style="'+bgp(c.img)+'"></span><span class="cm-name">'+esc(c.name)+'</span><span class="muted">'+esc(c.role||"")+'</span></button>';}).join("")+'</div>':(m.c?'<p style="font-size:14px;line-height:1.7">Starring: '+esc(m.c)+'</p><p class="muted">Full cast to be updated.</p>':'<p class="muted">Cast to be updated.</p>'))+'</div>';
+body='<div class="pad" style="padding-top:16px">'+(m.cast.length?'<div class="cast">'+m.cast.map(function(c){return '<button type="button" class="cm cast-profile-link" onclick="openCastProfile('+Number(c.id||0)+')"><span class="cm-photo" style="'+bgp(c.img)+'"></span><span class="cm-name">'+esc(c.name)+'</span><span class="muted">'+esc(c.role||"")+'</span></button>';}).join("")+'</div>':(m.c?'<p style="font-size:14px;line-height:1.7">Starring: '+esc(m.c)+'</p><p class="muted">Full cast to be updated.</p>':'<p class="muted">Cast to be updated.</p>'))+'</div>';
 }else{
 var r=rlist(i);
 var write=!me?'<button onclick="auth(false)">Log in to review</button>':(mine(i)&&mine(i).x?'<p class="muted">You already reviewed this film.</p>':'<div class="sec" style="margin-left:0">Write a review</div><p class="muted">Posting as '+esc(me.name)+'</p>'+(mine(i)?'':'<div class="pick" id="wp" style="padding:0">'+[1,2,3,4,5].map(function(n){return '<i onclick="wstar('+n+')">★</i>';}).join("")+'</div>')+'<textarea id="txt" maxlength="'+MAXC+'" oninput="cnt()" placeholder="What did you think?"></textarea><div class="muted" id="cn">'+MAXC+' characters left</div><button onclick="writeReview('+i+')">Post review</button>');
