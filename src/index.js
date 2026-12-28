@@ -45,6 +45,8 @@ async function catalog(request, env) {
   const currentYear = new Date().getFullYear();
   const parsedYear = Number.parseInt(p.get("year") || String(currentYear), 10);
   const year = Math.max(1900, Math.min(currentYear + 2, Number.isFinite(parsedYear) ? parsedYear : currentYear));
+  const regionInput = String(p.get("region") || "IN").toUpperCase();
+  const region = /^[A-Z]{2}$/.test(regionInput) ? regionInput : "IN";
 
   const { headers, queryAuth } = tmdbAuth(key);
   const endpoint = type === "tv" ? "discover/tv" : "discover/movie";
@@ -54,10 +56,13 @@ async function catalog(request, env) {
     language: "en-US",
     sort_by: type === "tv" ? "first_air_date.desc" : "primary_release_date.desc",
     "vote_count.gte": "5",
+    region,
     page: "1",
     [`${dateField}.gte`]: `${year}-01-01`,
     [`${dateField}.lte`]: `${year}-12-31`
   });
+
+  if (type === "tv") params.set("with_origin_country", region);
 
   try {
     const data = await tmdbRequest(
@@ -81,6 +86,7 @@ async function catalog(request, env) {
     }));
     return json(200, {
       year,
+      region,
       type: type === "tv" ? "series" : "movie",
       total_results: data.total_results || 0,
       results
