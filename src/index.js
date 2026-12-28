@@ -36,66 +36,66 @@ async function tmdbRequest(url, headers) {
   return response.json();
 }
 
-async function catalog(request, env) {
-  const key = env.TMDB_API_KEY;
-  if (!key) return json(500, { error: "TMDB_API_KEY is not configured in Cloudflare Worker Secrets." });
 
+async function fetchCatalogLive(env, type, region) {
+  const key = env.TMDB_API_KEY;
+  if (!key) throw new Error("TMDB_API_KEY is not configured.");
+  const { headers, queryAuth } = tmdbAuth(key);
+  const base = "https://api.themoviedb.org/3";
+  const isTv = type === "tv";
+  const popularPath = isTv ? "tv/popular" : "movie/popular";
+  const popularUrl = `${base}/${popularPath}?region=${region}&language=en-US&page=1${queryAuth}`;
+  const today = new Date();
+  const from = new Date(today.getTime() - 60 * 86400000).toISOString().slice(0,10);
+  const to = new Date(today.getTime() + 365 * 86400000).toISOString().slice(0,10);
+  const dateField = isTv ? "first_air_date" : "primary_release_date";
+  const recentParams = new URLSearchParams({
+    include_adult:"false", language:"en-US", sort_by:`${dateField}.desc`,
+    region, page:"1", [`${dateField}.gte`]:from, [`${dateField}.lte`]:to,
+    "vote_count.gte":"1"
+  });
+  const recentUrl = `${base}/discover/${isTv ? "tv" : "movie"}?${recentParams.toString()}${queryAuth}`;
+  const [popular, recent] = await Promise.all([
+    tmdbRequest(popularUrl, headers), tmdbRequest(recentUrl, headers)
+  ]);
+  const genres = isTv ? TV_GENRES : MOVIE_GENRES;
+  const map = x => ({
+    id:`tmdb-${x.id}`, title:x.title || x.name, name:x.name || x.title,
+    overview:x.overview || "", genres:(x.genre_ids || []).map(id=>genres[id]).filter(Boolean),
+    poster_path:x.poster_path || "", backdrop_path:x.backdrop_path || "",
+    release_date:x.release_date || x.first_air_date || "", year:String(x.release_date || x.first_air_date || "").slice(0,4),
+    original_language:x.original_language || "", vote_average:x.vote_average || 0,
+    tmdb_id:x.id, popularity:x.popularity || 0
+  });
+  const merged = [...(popular.results||[]).map(map), ...(recent.results||[]).map(map)];
+  const unique = [...new Map(merged.map(x=>[x.tmdb_id,x])).values()];
+  unique.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+  const popularIds = new Set((popular.results||[]).map(x=>x.id));
+  const recentIds = new Set((recent.results||[]).map(x=>x.id));
+  unique.forEach(x=>{x.feed_tags=[...(popularIds.has(x.tmdb_id)?["popular"]:[]),...(recentIds.has(x.tmdb_id)?["latest"]:[])];});
+  return {type:isTv?"series":"movie",region,updatedAt:new Date().toISOString(),total_results:unique.length,results:unique.slice(0,60)};
+}
+async function catalog(request, env) {
   const p = new URL(request.url).searchParams;
   const type = p.get("type") === "series" ? "tv" : "movie";
-  const currentYear = new Date().getFullYear();
-  const parsedYear = Number.parseInt(p.get("year") || String(currentYear), 10);
-  const year = Math.max(1900, Math.min(currentYear + 2, Number.isFinite(parsedYear) ? parsedYear : currentYear));
   const regionInput = String(p.get("region") || "IN").toUpperCase();
   const region = /^[A-Z]{2}$/.test(regionInput) ? regionInput : "IN";
-
-  const { headers, queryAuth } = tmdbAuth(key);
-  const endpoint = type === "tv" ? "discover/tv" : "discover/movie";
-  const dateField = type === "tv" ? "first_air_date" : "primary_release_date";
-  const params = new URLSearchParams({
-    include_adult: "false",
-    language: "en-US",
-    sort_by: type === "tv" ? "first_air_date.desc" : "primary_release_date.desc",
-    "vote_count.gte": "5",
-    region,
-    page: "1",
-    [`${dateField}.gte`]: `${year}-01-01`,
-    [`${dateField}.lte`]: `${year}-12-31`
-  });
-
-  if (type === "tv") params.set("with_origin_country", region);
-
+  const key = `live:catalog:${region}:${type}`;
+  const force = p.get("refresh") === "1";
+  if (env.TRAILER_DATA && !force) {
+    const cached = await env.TRAILER_DATA.get(key, "json");
+    if (cached && cached.results && cached.results.length) return json(200,{...cached,cache:"scheduled"},300);
+  }
   try {
-    const data = await tmdbRequest(
-      `https://api.themoviedb.org/3/${endpoint}?${params.toString()}${queryAuth}`,
-      headers
-    );
-    const genres = type === "tv" ? TV_GENRES : MOVIE_GENRES;
-    const results = (data.results || []).map(x => ({
-      id: `tmdb-${x.id}`,
-      title: x.title || x.name,
-      name: x.name || x.title,
-      overview: x.overview || "",
-      genres: (x.genre_ids || []).map(id => genres[id]).filter(Boolean),
-      poster_path: x.poster_path || "",
-      backdrop_path: x.backdrop_path || "",
-      release_date: x.release_date || x.first_air_date || "",
-      year,
-      original_language: x.original_language || "",
-      vote_average: x.vote_average || 0,
-      tmdb_id: x.id
-    }));
-    return json(200, {
-      year,
-      region,
-      type: type === "tv" ? "series" : "movie",
-      total_results: data.total_results || 0,
-      results
-    }, 1800);
-  } catch (error) {
-    return json(502, {
-      error: "Could not sync latest titles from TMDB.",
-      detail: String(error.message || error)
-    });
+    const data = await fetchCatalogLive(env,type,region);
+    if (env.TRAILER_DATA) await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:21600});
+    return json(200,{...data,cache:"live"},300);
+  } catch(error) {
+    if (env.TRAILER_DATA) {
+      const stale = await env.TRAILER_DATA.get(key,"json");
+      if (stale && stale.results) return json(200,{...stale,cache:"stale",warning:String(error.message||error)},120);
+    }
+    return json(502,{error:"Could not sync latest and popular titles from TMDB.",detail:String(error.message||error)});
   }
 }
 
@@ -277,22 +277,70 @@ function rssItems(xml, feed) {
     return { title, url, summary: description.slice(0, 650), publishedAt: date, image, source: feed.source, region: feed.region, category: feed.category };
   }).filter(x => x.title && /^https:\/\//i.test(x.url));
 }
-async function cineNews(request) {
-  const p = new URL(request.url).searchParams;
-  const country = (p.get("country") || "IN").toUpperCase();
-  const feeds = country === "IN" ? NEWS_FEEDS.filter(f => f.region === "India" || f.region === "Global") : NEWS_FEEDS.filter(f => f.region === "Global");
-  const responses = await Promise.allSettled(feeds.map(async feed => {
-    const res = await fetch(feed.url, { headers: { "user-agent": "CineReviews/1.0 (RSS reader)", "accept": "application/rss+xml, application/xml, text/xml" }, cf: { cacheTtl: 1800, cacheEverything: true } });
-    if (!res.ok) throw new Error("RSS " + res.status);
-    return rssItems(await res.text(), feed);
+
+async function fetchNewsLive(country) {
+  const feeds = country === "IN" ? NEWS_FEEDS.filter(f=>f.region==="India"||f.region==="Global") : NEWS_FEEDS.filter(f=>f.region==="Global");
+  const responses = await Promise.allSettled(feeds.map(async feed=>{
+    const res=await fetch(feed.url,{headers:{"user-agent":"CineReviews/1.0 (RSS reader)","accept":"application/rss+xml, application/xml, text/xml"},cf:{cacheTtl:300,cacheEverything:true}});
+    if(!res.ok)throw new Error("RSS "+res.status);
+    return rssItems(await res.text(),feed);
   }));
-  const articles = responses.flatMap(r => r.status === "fulfilled" ? r.value : []);
-  const unique = [...new Map(articles.map(a => [a.url, a])).values()];
-  unique.sort((a,b) => (Date.parse(b.publishedAt)||0) - (Date.parse(a.publishedAt)||0));
-  return json(200, { country, updatedAt: new Date().toISOString(), sources: [...new Set(unique.map(a => a.source))], articles: unique.slice(0, 70) }, 900);
+  const articles=responses.flatMap(r=>r.status==="fulfilled"?r.value:[]);
+  const unique=[...new Map(articles.map(a=>[a.url,a])).values()];
+  unique.sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));
+  return {country,updatedAt:new Date().toISOString(),sources:[...new Set(unique.map(a=>a.source))],articles:unique.slice(0,100)};
+}
+async function cineNews(request,env) {
+  const p=new URL(request.url).searchParams;
+  const country=(p.get("country")||"IN").toUpperCase();
+  const key=`live:news:${country}`;
+  const force=p.has("refresh");
+  if(env.TRAILER_DATA&&!force){
+    const cached=await env.TRAILER_DATA.get(key,"json");
+    if(cached&&cached.articles)return json(200,{...cached,cache:"scheduled"},180);
+  }
+  try{
+    const data=await fetchNewsLive(country);
+    if(env.TRAILER_DATA)await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:3600});
+    return json(200,{...data,cache:"live"},180);
+  }catch(error){
+    if(env.TRAILER_DATA){
+      const stale=await env.TRAILER_DATA.get(key,"json");
+      if(stale&&stale.articles)return json(200,{...stale,cache:"stale",warning:String(error.message||error)},60);
+    }
+    return json(502,{error:"News feeds are temporarily unavailable.",detail:String(error.message||error)});
+  }
+}
+async function fetchYouTubeTrailers(env, country="IN") {
+  const key=env.YOUTUBE_API_KEY;
+  if(!key) return {country,updatedAt:new Date().toISOString(),configured:false,results:[]};
+  const publishedAfter=new Date(Date.now()-30*86400000).toISOString();
+  const params=new URLSearchParams({part:"snippet",q:"official trailer|official teaser",type:"video",order:"date",maxResults:"50",publishedAfter,videoEmbeddable:"true",regionCode:country,key});
+  const response=await fetch("https://www.googleapis.com/youtube/v3/search?"+params.toString());
+  if(!response.ok)throw new Error("YouTube Data API returned HTTP "+response.status);
+  const data=await response.json();
+  const results=(data.items||[]).filter(x=>{
+    const title=x.snippet&&x.snippet.title||"";
+    return /official/i.test(title)&&/(trailer|teaser)/i.test(title)&&x.id&&x.id.videoId;
+  }).map(x=>({videoId:x.id.videoId,title:x.snippet.title,channel:x.snippet.channelTitle||"",publishedAt:x.snippet.publishedAt||"",description:(x.snippet.description||"").slice(0,500),image:(x.snippet.thumbnails&&((x.snippet.thumbnails.maxres||{}).url||(x.snippet.thumbnails.high||{}).url||(x.snippet.thumbnails.medium||{}).url))||""}));
+  return {country,updatedAt:new Date().toISOString(),configured:true,results};
+}
+async function cineTrailers(request,env) {
+  const p=new URL(request.url).searchParams,country=(p.get("country")||"IN").toUpperCase(),force=p.has("refresh"),key=`live:trailers:${country}`;
+  if(env.TRAILER_DATA&&!force){const cached=await env.TRAILER_DATA.get(key,"json");if(cached&&cached.results)return json(200,{...cached,cache:"scheduled"},300);}
+  try{const data=await fetchYouTubeTrailers(env,country);if(env.TRAILER_DATA&&data.configured)await env.TRAILER_DATA.put(key,JSON.stringify(data),{expirationTtl:10800});return json(200,{...data,cache:"live"},300);}
+  catch(error){if(env.TRAILER_DATA){const stale=await env.TRAILER_DATA.get(key,"json");if(stale&&stale.results)return json(200,{...stale,cache:"stale",warning:String(error.message||error)},60);}return json(502,{error:"Could not refresh official YouTube trailers.",detail:String(error.message||error)});}
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    const cron=controller.cron;
+    ctx.waitUntil((async()=>{
+      if(cron==="*/15 * * * *") { const d=await fetchNewsLive("IN"); if(env.TRAILER_DATA) await env.TRAILER_DATA.put("live:news:IN",JSON.stringify(d),{expirationTtl:3600}); }
+      else if(cron==="0 */3 * * *") { const all=await Promise.all(["movie","tv"].map(type=>fetchCatalogLive(env,type,"IN"))); if(env.TRAILER_DATA) for(const d of all) await env.TRAILER_DATA.put(`live:catalog:IN:${d.type==="series"?"tv":"movie"}`,JSON.stringify(d),{expirationTtl:21600}); }
+      else if(cron==="30 */3 * * *") { const d=await fetchYouTubeTrailers(env,"IN"); if(env.TRAILER_DATA&&d.configured) await env.TRAILER_DATA.put("live:trailers:IN",JSON.stringify(d),{expirationTtl:10800}); }
+    })());
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
 
@@ -301,11 +349,14 @@ export default {
         ok: true,
         service: "CineReviews Cloudflare API",
         tmdbConfigured: Boolean(env.TMDB_API_KEY),
-        trailerCountersConfigured: Boolean(env.TRAILER_DATA)
+        trailerCountersConfigured: Boolean(env.TRAILER_DATA),
+        youtubeConfigured: Boolean(env.YOUTUBE_API_KEY),
+        liveFeedsConfigured: Boolean(env.TRAILER_DATA && env.TMDB_API_KEY)
       });
     }
     if (url.pathname === "/api/catalog") return catalog(request, env);
-    if (url.pathname === "/api/news") return cineNews(request);
+    if (url.pathname === "/api/news") return cineNews(request, env);
+    if (url.pathname === "/api/trailers") return cineTrailers(request, env);
     if (url.pathname === "/api/tmdb") return details(request, env);
     if (url.pathname === "/api/trailer-reactions") return trailerReactions(request, env);
 
