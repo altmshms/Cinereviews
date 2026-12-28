@@ -413,9 +413,50 @@ nav div{font-size:8px;letter-spacing:1px}
 .publisher-feed-copy p{font-size:11px;line-height:1.4;color:#777;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .publisher-feed-copy span{margin-top:auto;font-size:11px;font-weight:750;color:#333}
 </style>
+
+<style>
+/* CineReviews profile refresh */
+.user-profile-hero{padding:34px 22px 26px;text-align:center;background:linear-gradient(180deg,#f7f7f6,#fff);border-bottom:1px solid #ececec}
+.user-profile-avatar{width:104px;height:104px;border-radius:50%;margin:0 auto 16px;background:#171717;color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;overflow:hidden}
+.user-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.user-profile-hero h1{font-size:30px;line-height:1.1;margin:8px 0}
+.user-profile-hero p{color:#888;margin:8px 0 18px}
+.user-profile-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.user-profile-actions button,.profile-drawer button{border:0;border-radius:14px;padding:12px 17px;font-weight:750;background:#171717;color:#fff}
+.profile-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:14px 10px;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:4}
+.profile-tabs button{border:0;background:#f5f5f4;border-radius:12px;padding:12px 3px;font-size:11px;font-weight:800;color:#777}
+.profile-tabs button.active{background:#171717;color:#fff}
+.profile-panel{padding:20px 18px;min-height:240px}
+.profile-tile{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid #eee;align-items:center}
+.profile-tile img{width:78px;height:106px;object-fit:cover;border-radius:12px;background:#eee}
+.profile-tile-copy{flex:1;min-width:0}
+.profile-tile-copy b{display:block;font-size:16px;line-height:1.3}
+.profile-tile-copy small{display:block;color:#888;margin-top:6px}
+.profile-tile button{border:0;border-radius:10px;padding:9px 12px;background:#f0f0ef;font-weight:700}
+.profile-drawer-backdrop{position:fixed;inset:0;background:#0007;z-index:10000;display:none}
+.profile-drawer-backdrop.open{display:block}
+.profile-drawer{position:absolute;right:0;top:0;height:100%;width:min(340px,88vw);background:#fff;padding:28px 22px;box-shadow:-12px 0 40px #0002;overflow:auto}
+.profile-drawer h2{font-size:22px;margin:8px 0 24px}
+.profile-drawer button{display:block;width:100%;text-align:left;margin:9px 0;background:#f3f3f2;color:#222}
+.profile-drawer .drawer-close{width:auto;margin-left:auto;background:#171717;color:#fff}
+.profile-edit-form{padding:22px}
+.profile-edit-form input{width:100%;box-sizing:border-box;padding:15px;border:1px solid #ddd;border-radius:13px;margin:8px 0 15px;font:inherit}
+.profile-edit-form label{font-weight:750;font-size:13px}
+.review-composer{background:#fafafa;border:1px solid #e8e8e8;border-radius:22px;padding:20px;margin:14px 0 22px;box-shadow:0 8px 26px #00000008}
+.review-composer textarea{width:100%;box-sizing:border-box;min-height:145px;border:1px solid #dedede;border-radius:16px;padding:16px;background:#fff;font:inherit;resize:vertical;outline:none}
+.review-composer textarea:focus{border-color:#222;box-shadow:0 0 0 3px #0000000b}
+.review-composer .review-compose-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.review-composer .review-stars{font-size:30px;letter-spacing:5px;color:#ccc;margin:12px 0}
+.review-composer .review-stars .on{color:#f5a623}
+.review-composer button{border-radius:14px;padding:14px 22px}
+.publisher-profile-tabs{display:flex;gap:10px;padding:18px 0;border-bottom:1px solid #eee}
+.publisher-profile-tabs button{flex:1;border:0;border-radius:14px;padding:13px;background:#f2f2f1;font-weight:800;color:#777}
+.publisher-profile-tabs button.active{background:#171717;color:#fff}
+</style>
+
 </head>
 <body>
-<header><b>CINEREVIEWS</b></header>
+<header><b onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b></header>
 <div id="feed"></div>
 <div id="page"></div>
 <nav id="nav"></nav>
@@ -577,6 +618,7 @@ function loadOfficialYouTubeTrailers(force){
     }).catch(function(){return null;});
 }
 
+function refreshCurrentFeed(){if(currentFeedTab==="t"){loadOfficialYouTubeTrailers(true);return;}if(currentFeedTab==="h"){refreshHomeCatalogLive();return;}if(currentFeedTab==="n"){cineNewsPage();return;}home();}
 function trailerPage(fromBack){
   if(!fromBack){rememberFeedScroll();currentFeedTab="t";persistFeedState();}
   picking=-1;setNav("t");$("page").style.display="none";$("feed").style.display="block";
@@ -678,7 +720,7 @@ function drawTrailerFeed(){
     var video=playing?'<div class="trailer-inline-player"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(m.trailer)+'?autoplay=1&rel=0" title="Trailer for '+esc(m.t)+'" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>':'';
     return '<article class="trailer-tile"><div class="trailer-thumb'+(playing?' is-playing':'')+'" onclick="playTrailerIndex('+index+')" style="background-image:url(&quot;'+esc(thumb)+'&quot;)">'+video+'<span class="trailer-kind">'+kind+' · '+type+'</span><span class="trailer-play">▶</span></div><div class="trailer-meta"><div class="trailer-info-row"><div class="trailer-title-block"><div class="trailer-title-view-row"><span class="trailer-view-count" id="trailer-views-'+index+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.7 7.9 8 5.8 12 5.8S19.3 7.9 22 12c-2.7 4.1-6 6.2-10 6.2S4.7 16.1 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>'+Number(stats.views||0).toLocaleString()+' <span class="views-label">views</span></span><button type="button" class="trailer-name trailer-title-link" onclick="event.stopPropagation();movieById(\''+String(m.id)+'\')">'+esc(m.t)+'</button></div><div class="trailer-reactions" id="trailer-reactions-'+index+'">'+reactionButtonsHtml(index,stats)+'</div></div><div class="trailer-platform-date"><div class="trailer-date">'+esc(trailerReleaseLabel(m))+'</div><span class="trailer-platform '+platformClass+'">'+esc(platform)+'</span></div></div></div></article>';
   }).join("");
-  $("feed").innerHTML='<div id="trailerFeed"><div class="trailer-heading"><b>Latest Trailers &amp; Teasers</b><button type="button" class="news-refresh" onclick="loadOfficialYouTubeTrailers(true)">↻ Refresh</button></div>'+(cards?'<div class="trailer-list">'+cards+'</div>':'<div class="trailer-empty">'+(trailerLoaded?'No trailer metadata is available in the current catalog yet.':'Loading trailer feed…')+'</div>')+'</div>';
+  $("feed").innerHTML='<div id="trailerFeed"><div class="trailer-heading"><b>Latest Trailers &amp; Teasers</b></div>'+(cards?'<div class="trailer-list">'+cards+'</div>':'<div class="trailer-empty">'+(trailerLoaded?'No trailer metadata is available in the current catalog yet.':'Loading trailer feed…')+'</div>')+'</div>';
   trailerItems.forEach(function(m,index){if(!trailerCommunityCounts[trailerReactionKey(m)])refreshTrailerCounts(m,index);});
 }
 function playTrailerIndex(index){
@@ -786,14 +828,14 @@ function openCastProfile(personId,name,preferredTab){
     if(layer.dataset.personId!==String(personId))return;
     var d=data.person||{},credits=data.credits||{},known=(credits.cast||[]).filter(function(f){return f&&f.id;}).sort(function(a,b){return String(b.release_date||b.first_air_date||"").localeCompare(String(a.release_date||a.first_air_date||""));}).slice(0,24);
     var avatar=d.profile_path?"https://image.tmdb.org/t/p/w342"+d.profile_path:"";
-    castProfileCache[String(personId)]={person:d,known:known,tab:preferredTab||"about"};
+    castProfileCache[String(personId)]={person:d,known:known,tab:preferredTab||"known"};
     layer.querySelector(".publisher-profile-page").innerHTML=
       (avatar?'<img class="cast-profile-avatar-img" src="'+avatar+'" alt="'+esc(d.name||name||"Cast member")+'">':'<div class="publisher-profile-avatar">★</div>')+
       '<h1>'+esc(d.name||name||"Cast member")+'</h1>'+
       '<div class="publisher-profile-type">'+esc((d.known_for_department||"Actor")+(d.place_of_birth?" · "+d.place_of_birth:""))+'</div>'+
       '<div class="publisher-profile-stats"><span><b>'+esc(String(known.length))+'</b><small>Credits shown</small></span><span><b>'+esc(d.birthday||"—")+'</b><small>Born</small></span></div>'+
       '<div class="cast-profile-tabs"></div><div id="castProfileTabContent"></div>';
-    renderCastProfileTab(layer,preferredTab||"about");
+    renderCastProfileTab(layer,preferredTab||"known");
   }).catch(function(){
     if(layer.dataset.personId===String(personId)){
       var e=layer.querySelector(".publisher-profile-empty");
@@ -801,26 +843,40 @@ function openCastProfile(personId,name,preferredTab){
     }
   });
 }
+var publisherProfileState={name:"",tab:"feed",indices:[]};
 function openPublisherProfile(name){
   var layer=$("newsReader"),publisher=String(name||"Publisher");
   var matches=(cineNewsArticles||[]).map(function(a,i){return {a:a,i:i};}).filter(function(x){return String(x.a.source||"").trim().toLowerCase()===publisher.trim().toLowerCase();});
+  publisherProfileState={name:publisher,tab:"feed",indices:matches.map(function(x){return x.i;})};
   var latest=matches.length?matches[0].a.publishedAt:"";
-  var feed=matches.length?matches.map(function(x){
-    var a=x.a,published=a.publishedAt?new Date(a.publishedAt):null;
-    var date=published&&!isNaN(published.getTime())?published.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}):"";
-    return '<article class="publisher-feed-card" onclick="openNewsArticle('+x.i+')">'+
-      (a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'<div class="publisher-feed-placeholder">CINE NEWS</div>')+
-      '<div class="publisher-feed-copy"><small>'+esc(date)+'</small><b>'+esc(a.title||"Untitled story")+'</b>'+
-      (a.summary?'<p>'+esc(a.summary)+'</p>':'')+
-      '<span>Read story ↗</span></div></article>';
-  }).join(""):'<div class="publisher-profile-empty">No articles from this publisher are available in the current feed yet. New matching stories will appear here when the Cine News feed updates.</div>';
   layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE REVIEWS</b></div>'+
     '<div class="publisher-profile-page publisher-feed-page"><div class="publisher-profile-avatar">▤</div><h1>'+esc(publisher)+'</h1>'+
     '<div class="publisher-profile-type">Entertainment Publisher</div>'+
     '<div class="publisher-profile-stats"><span><b>'+matches.length+'</b><small>Articles in feed</small></span><span><b>'+(latest?esc(new Date(latest).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})):"—")+'</b><small>Latest update</small></span></div>'+
-    '<div class="publisher-feed-heading">LATEST STORIES</div><div class="publisher-feed-list">'+feed+'</div></div>';
-  layer.dataset.publisherName=publisher;layer.classList.add("open");layer.scrollTop=0;
+    '<div class="publisher-profile-tabs"><button id="publisherFeedTab" class="active" onclick="renderPublisherProfileTab(\'feed\')">FEED</button><button id="publisherSavedTab" onclick="renderPublisherProfileTab(\'saved\')">SAVED</button></div>'+
+    '<div class="publisher-feed-heading" id="publisherStoriesHeading">LATEST STORIES</div><div class="publisher-feed-list" id="publisherStories"></div></div>';
+  layer.dataset.publisherName=publisher;layer.classList.add("open");layer.scrollTop=0;renderPublisherProfileTab("feed");
 }
+function renderPublisherProfileTab(tabName){
+  publisherProfileState.tab=tabName;
+  var feedBtn=$("publisherFeedTab"),savedBtn=$("publisherSavedTab"),host=$("publisherStories"),heading=$("publisherStoriesHeading");
+  if(!host)return;
+  if(feedBtn)feedBtn.classList.toggle("active",tabName==="feed");
+  if(savedBtn)savedBtn.classList.toggle("active",tabName==="saved");
+  var items=tabName==="saved"?savedCineNews.filter(function(a){return String(a.source||"").toLowerCase()===publisherProfileState.name.toLowerCase();}):publisherProfileState.indices.map(function(i){return cineNewsArticles[i];}).filter(Boolean);
+  if(heading)heading.textContent=tabName==="saved"?"SAVED STORIES":"LATEST STORIES";
+  host.innerHTML=items.length?items.map(function(a){
+    var originalIndex=cineNewsArticles.findIndex(function(x){return x.url===a.url;});
+    var date=a.publishedAt?new Date(a.publishedAt):null;
+    var dateText=date&&!isNaN(date.getTime())?date.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"}):"";
+    return '<article class="publisher-feed-card" '+(originalIndex>=0?'onclick="openNewsArticle('+originalIndex+')"':'')+'>'+
+      (a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'<div class="publisher-feed-placeholder">CINE NEWS</div>')+
+      '<div class="publisher-feed-copy"><small>'+esc(dateText)+'</small><b>'+esc(a.title||"Untitled story")+'</b>'+
+      (a.summary?'<p>'+esc(a.summary)+'</p>':'')+
+      (originalIndex>=0?'<span>Read story ↗</span>':'<span>Saved story</span>')+'</div></article>';
+  }).join(""):'<div class="publisher-profile-empty">'+(tabName==="saved"?"You have not saved any stories from this publisher yet.":"No articles from this publisher are available in the current feed yet.")+'</div>';
+}
+
 function openNewsArticle(i){
   var a=cineNewsArticles[i];if(!a)return;var layer=$("newsReader");
   var img=a.image?'<img class="news-reader-image" src="'+esc(a.image)+'" alt="">':'';
@@ -855,6 +911,7 @@ var detailKey=trailerReactionKey(m);var detailStats=trailerCommunityCounts[detai
 var trailerMeta='';
 var trailer='<div class="sec" style="margin-left:0">Official trailer</div>'+renderTrailer(m)+trailerMeta;
 var userAvg=rlist(i).length?avgNum(i).toFixed(1):"—";var head='<div class="pad detail-content"><div class="detail-title-line"><div class="detail-title-main"><h2 style="margin:16px 0 4px;font-size:22px">'+esc(m.t)+'</h2><span class="title-avg">★ '+userAvg+'</span></div><div class="detail-poster-facts"><span>Release <strong>'+esc(m.d||"Not listed")+'</strong></span><span>Runtime <strong>'+(m.rt?esc(m.rt)+" min":"Not listed")+'</strong></span></div></div><div class="muted">'+esc(m.g)+' · '+esc(m.l)+'</div>'+trailer;
+head=head.replace('</div><div class="muted">','</div><button class="plain" onclick="addToMyList('+i+')">＋ Add to My List</button><div class="muted">');
 var book='<div class="pad"><div class="sec" style="margin-left:0">In theatres</div><div class="action-row detail-booking-row">'+link("BookMyShow",find(m.t+" tickets BookMyShow"),"compact-booking")+link("District",find(m.t+" tickets District"),"compact-booking")+tmdbProviderHtml(m)+'</div></div>';
 var facts='';
 var tabs='<div class="tabs"><div class="'+(tab==="reviews"?"on":"")+'" onclick="movie('+i+',\'reviews\')">Reviews</div><div class="'+(tab==="cast"?"on":"")+'" onclick="movie('+i+',\'cast\')">Cast</div><div class="'+(tab==="about"?"on":"")+'" onclick="movie('+i+',\'about\')">About</div></div>';
@@ -865,7 +922,7 @@ body='<div class="pad" style="padding-top:16px"><div class="sec" style="margin-l
 body='<div class="pad" style="padding-top:16px">'+(m.cast.length?'<div class="cast">'+m.cast.map(function(c){return '<button type="button" class="cm cast-profile-link" onclick="openCastProfile(\''+String(c.id||"")+'\',\''+esc(c.name).replace(/\\'/g,"\\\\'")+'\')"><span class="cm-photo" style="'+bgp(c.img)+'"></span><span class="cm-name">'+esc(c.name)+'</span><span class="muted">'+esc(c.role||"")+'</span></button>';}).join("")+'</div>':(m.c?'<p style="font-size:14px;line-height:1.7">Starring: '+esc(m.c)+'</p><p class="muted">Actor profiles are available when TMDB IDs are present.</p>':(m._metaError?'<p class="muted">Cast could not be loaded. Please try again.</p>':'<p class="muted">Loading cast details…</p>')))+'</div>';
 }else{
 var r=rlist(i);
-var write=!me?'<button onclick="auth(false)">Log in to review</button>':(mine(i)&&mine(i).x?'<p class="muted">You already reviewed this film.</p>':'<div class="sec" style="margin-left:0">Write a review</div><p class="muted">Posting as '+esc(me.name)+'</p>'+(mine(i)?'':'<div class="pick" id="wp" style="padding:0">'+[1,2,3,4,5].map(function(n){return '<i onclick="wstar('+n+')">★</i>';}).join("")+'</div>')+'<textarea id="txt" maxlength="'+MAXC+'" oninput="cnt()" placeholder="What did you think?"></textarea><div class="muted" id="cn">'+MAXC+' characters left</div><button onclick="writeReview('+i+')">Post review</button>');
+var write=!me?'<button onclick="auth(false)">Log in to review</button>':(mine(i)&&mine(i).x?'<p class="muted">You already reviewed this film.</p>':'<div class="review-composer"><div class="review-compose-head"><div><b>Write a review</b><div class="muted">Posting as '+esc(me.name)+'</div></div><span>✍️</span></div>'+(mine(i)?'':'<div class="pick review-stars" id="wp" style="padding:0">'+[1,2,3,4,5].map(function(n){return '<i onclick="wstar('+n+')">★</i>';}).join("")+'</div>')+'<textarea id="txt" maxlength="'+MAXC+'" oninput="cnt()" placeholder="What did you think?"></textarea><div class="muted" id="cn">'+MAXC+' characters left</div><button onclick="writeReview('+i+')">Post review</button></div>');
 body='<div class="pad" style="padding-top:16px">'+write+'<div class="sec" style="margin-left:0">'+short(commentCount(i))+' reviews</div>'+(commentCount(i)?"":'<p class="muted">No written reviews yet.</p>')+r.filter(function(x){return x.x;}).map(function(x){return '<div class="rev"><b>'+esc(x.n)+'</b><span class="s">'+stars(x.s)+'</span><div style="font-size:14px;line-height:1.5;margin-top:4px">'+esc(x.x)+'</div></div>';}).join("")+'</div>';
 }
 show(hero+detailFacts+head+book+facts+tabs+body+'</div>',"");
@@ -884,10 +941,67 @@ reviews[k]=rlist(i);reviews[k].unshift({n:me.name,p:me.phone,s:wst,x:text});
 wst=0;save("v15reviews",reviews);movie(i,"reviews");
 }
 
+var userProfileTab="saved";
 function menu(){
-var savedHtml='<div class=\"sec\" style=\"margin-left:0;margin-top:24px\">Saved News</div>'+(savedCineNews.length?savedCineNews.map(function(a){return '<div class=\"saved-news-item\"><b>'+esc(a.title)+'</b><small>'+esc(a.source||'')+'</small><button class=\"plain\" onclick=\"openSavedNews(\\\''+esc(a.url)+'\\\')\">Read</button></div>';}).join(''):'<p class=\"muted\">Your saved stories will appear here.</p>');
-show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">Profile</div>'+(me?'<p>Signed in as '+esc(me.name)+'</p><button onclick="logout()">Log out</button>':'<button onclick="auth(false)">Log in</button><button class="plain" onclick="auth(true)">Sign up</button>')+''+savedHtml+'<div class="sec" style="margin-left:0;margin-top:28px">About</div><button class="plain" onclick="info(0)">Privacy policy</button><br><button class="plain" onclick="info(1)">Terms and conditions</button><br><button class="plain" onclick="info(2)">Data safety</button></div>',"p");
+  var first=me&&me.name?String(me.name).trim().charAt(0).toUpperCase():"G";
+  var avatar=me&&me.photo?'<img src="'+esc(me.photo)+'" alt="">':first;
+  var displayName=me&&me.name?me.name:"Guest Viewer";
+  var email=me&&me.email?me.email:"Add your email address";
+  var drawer='<div class="profile-drawer-backdrop" id="profileDrawer" onclick="if(event.target===this)closeProfileDrawer()"><aside class="profile-drawer"><button class="drawer-close" onclick="closeProfileDrawer()">✕</button><h2>Account & Settings</h2>'+
+    (me?'<button onclick="editUserProfile()">✎ Edit Profile</button><button onclick="logout()">↪ Sign Out</button>':'<button onclick="auth(false);closeProfileDrawer()">Sign In</button><button onclick="auth(true);closeProfileDrawer()">Create Account</button>')+
+    '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
+  var body='<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>'+esc(email)+'</p><div class="user-profile-actions"><button onclick="openProfileDrawer()">☰ Account & Settings</button></div></div>'+
+    '<div class="profile-tabs">'+
+    '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
+    '<button class="'+(userProfileTab==="hyped"?"active":"")+'" onclick="renderUserProfileTab(\'hyped\')">HYPED</button>'+
+    '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
+    '<button class="'+(userProfileTab==="reviews"?"active":"")+'" onclick="renderUserProfileTab(\'reviews\')">REVIEWS</button></div>'+
+    '<div class="profile-panel" id="userProfilePanel"></div>'+drawer;
+  show('<div class="user-profile-page">'+body+'</div>',"p");
+  renderUserProfileTab(userProfileTab);
 }
+function openProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.add("open");}
+function closeProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.remove("open");}
+function renderUserProfileTab(which){
+  userProfileTab=which;
+  var panel=$("userProfilePanel");if(!panel)return;
+  var tabs=panel.parentNode.querySelectorAll(".profile-tabs button");
+  tabs.forEach(function(b){b.classList.toggle("active",b.textContent.toLowerCase().indexOf(which==="saved"?"saved":which==="hyped"?"hyped":which==="list"?"my list":"reviews")>=0);});
+  var html="";
+  if(which==="saved"){
+    html=savedCineNews.length?savedCineNews.map(function(a){return '<div class="profile-tile">'+(a.image?'<img src="'+esc(a.image)+'" alt="">':'')+'<div class="profile-tile-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.source||"Cine News")+'</small><button onclick="openSavedNews('+JSON.stringify(a.url||"")+')">Read story</button></div></div>';}).join(""):'<p class="muted">Your saved Cine News stories will appear here.</p>';
+  }else if(which==="hyped"){
+    var hypeItems=movies.filter(function(m){var k=trailerReactionKey(m);return (fires[k]||[]).indexOf(me&&me.phone)>=0;});
+    html=hypeItems.length?hypeItems.map(function(m){return '<div class="profile-tile">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':'')+'<div class="profile-tile-copy"><b>'+esc(m.t)+'</b><small>🔥 Added to your Hype</small></div></div>';}).join(""):'<p class="muted">Movies you Hype will appear here.</p>';
+  }else if(which==="list"){
+    var list=load("cinereviews_my_list",[]);
+    html=list.length?list.map(function(m,i){return '<div class="profile-tile">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':'')+'<div class="profile-tile-copy"><b>'+esc(m.title)+'</b><small>'+esc(m.type||"Movie")+'</small><button onclick="removeFromMyList('+i+')">Remove</button></div></div>';}).join(""):'<p class="muted">Add movies or series to My List from their detail page.</p>';
+  }else{
+    var mineReviews=Object.keys(reviews||{}).map(function(k){return (reviews[k]||[]).filter(function(r){return me&&r.p===me.phone;}).map(function(r){return {title:k,text:r.x,rating:r.n};});}).reduce(function(a,b){return a.concat(b);},[]);
+    html=mineReviews.length?mineReviews.map(function(r){return '<div class="profile-tile"><div class="profile-tile-copy"><b>'+esc(r.title)+'</b><small>★ '+esc(String(r.rating||"—"))+' · '+esc(r.text||"")+'</small></div></div>';}).join(""):'<p class="muted">Your movie reviews will appear here.</p>';
+  }
+  panel.innerHTML=html;
+}
+function editUserProfile(){
+  closeProfileDrawer();if(!me){auth(true);return;}
+  show('<div class="profile-edit-form"><h2>Edit Profile</h2><label>Username</label><input id="editUserName" value="'+esc(me.name||"")+'" placeholder="Your name"><label>Email address</label><input id="editUserEmail" type="email" value="'+esc(me.email||"")+'" placeholder="name@example.com"><label>Profile photo (optional)</label><input id="editUserPhoto" type="file" accept="image/*"><button onclick="saveUserProfile()">Save Changes</button><button class="plain" onclick="menu()">Cancel</button></div>',"p");
+}
+function saveUserProfile(){
+  if(!me)return;
+  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),file=$("editUserPhoto").files&&$("editUserPhoto").files[0];
+  if(!name){alert("Please enter a username.");return;}
+  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){alert("Please enter a valid email address.");return;}
+  function finish(photo){me.name=name;me.email=email;if(photo)me.photo=photo;save("v15me",me);users=users.map(function(u){return u.phone===me.phone?me:u;});save("v15users",users);menu();}
+  if(file){if(file.size>900000){alert("Please choose an image smaller than 900 KB.");return;}var reader=new FileReader();reader.onload=function(){finish(reader.result);};reader.readAsDataURL(file);}else finish("");
+}
+function addToMyList(i){
+  var m=movies[i];if(!m)return;
+  var list=load("cinereviews_my_list",[]);
+  if(!list.some(function(x){return x.title===m.t;})){list.unshift({title:m.t,img:m.img||"",type:"Movie",id:m.tmdbId||m.id||""});save("cinereviews_my_list",list);}
+  alert("Added to My List");
+}
+function removeFromMyList(i){var list=load("cinereviews_my_list",[]);list.splice(i,1);save("cinereviews_my_list",list);renderUserProfileTab("list");}
+
 function logout(){me=null;save("v15me",me);home();}
 function info(n){
 var p=[["Privacy policy","We collect your name, email, phone, date of birth, gender, country, city and reviews. Only your name and reviews are public. We do not sell your details. You can ask us to delete your data."],["Terms and conditions","Give true details. One account per person and one review per film. No abuse, spam or unmarked spoilers. We may remove reviews that break these rules."],["Data safety","This demo keeps details only in your browser. The live app needs a secure server, encrypted connections and real SMS verification."]][n];
