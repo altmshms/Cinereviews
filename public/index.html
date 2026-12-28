@@ -515,13 +515,35 @@ function trailerReleaseLabel(m){
   var today=new Date();today.setHours(0,0,0,0);dt.setHours(0,0,0,0);
   return dt.getTime()>today.getTime()?"Upcoming · "+raw:"Released · "+raw;
 }
+
+function loadOfficialYouTubeTrailers(force){
+  return fetch("/api/trailers?country="+encodeURIComponent(getRegionCode())+(force?"&refresh=1":""))
+    .then(function(r){if(!r.ok)throw new Error("YouTube trailer discovery unavailable");return r.json();})
+    .then(function(data){
+      var found=data.results||[];
+      found.forEach(function(v){
+        var id="youtube-"+v.videoId;
+        var existing=trailerItems.some(function(x){return x.id===id;});
+        if(existing)return;
+        var title=String(v.title||"").replace(/\s*[\[(]?(official\s*)?(trailer|teaser)[^\])]*[\])]?/ig,"").replace(/\s{2,}/g," ").trim();
+        if(!title)title=v.title||"Official Trailer";
+        var item={id:id,type:"movie",t:title,d:v.publishedAt?String(v.publishedAt).slice(0,10):"",yr:v.publishedAt?String(v.publishedAt).slice(0,4):"",l:"",g:"Official Trailer",c:v.channel||"",rt:"",story:v.description||"",cast:[],trailer:v.videoId,img:v.image||("https://i.ytimg.com/vi/"+v.videoId+"/hqdefault.jpg"),wide:v.image||"",videos:[{youtubeId:v.videoId,name:v.title,type:/teaser/i.test(v.title)?"Teaser":"Trailer"}],official:true,sourceChannel:v.channel,tmdbOnly:true};
+        trailerItems.push(item);
+        if(!movies.some(function(m){return String(m.id)===String(id);}))movies.push(item);
+      });
+      trailerItems.sort(function(a,b){return String(b.d||"").localeCompare(String(a.d||""));});
+      if(currentFeedTab==="t")drawTrailerFeed();
+      return data;
+    }).catch(function(){return null;});
+}
+
 function trailerPage(fromBack){
   if(!fromBack){rememberFeedScroll();currentFeedTab="t";}
   picking=-1;setNav("t");$("page").style.display="none";$("feed").style.display="block";
   if(!catalogReady){$("feed").innerHTML='<div id="status">Loading the latest movies and series…</div>';return;}
   drawTrailerFeed();
   if(fromBack)restoreFeedScroll("t");
-  if(trailerLoaded)return;
+  if(trailerLoaded){loadOfficialYouTubeTrailers(false);return;}
   var all=movies.concat(series).filter(function(m,i,a){return a.findIndex(function(x){return x.id===m.id;})===i;}).slice(0,40);
   $("feed").innerHTML='<div id="status">Finding available trailers and teasers…</div>';
   Promise.all(all.map(function(m){
@@ -530,7 +552,7 @@ function trailerPage(fromBack){
   })).then(function(items){
     trailerItems=items.filter(function(m){return !!m.trailer;})
       .sort(function(a,b){return String(b.d||"").localeCompare(String(a.d||""));});
-    trailerLoaded=true;drawTrailerFeed();if(fromBack)restoreFeedScroll("t");
+    trailerLoaded=true;drawTrailerFeed();loadOfficialYouTubeTrailers(false);if(fromBack)restoreFeedScroll("t");
   });
 }
 function trailerReactions(){return load("v1trailerReactions",{});}
@@ -802,7 +824,7 @@ function tmdbProviderHtml(m){
 // ---- Cinemeta catalog and detail data ----
 function cinemetaGet(path){return fetch(CINEMETA_BASE+path,{headers:{accept:"application/json"}}).then(function(r){if(!r.ok)throw new Error("Cinemeta request failed ("+r.status+")");return r.json();});}
 function getRegionCode(){var country=(me&&me.country)||"India";var map={"India":"IN","United States":"US","United Kingdom":"GB","Canada":"CA","Australia":"AU","New Zealand":"NZ","Pakistan":"PK","Bangladesh":"BD","Nepal":"NP","Sri Lanka":"LK","Singapore":"SG","United Arab Emirates":"AE","Saudi Arabia":"SA","France":"FR","Germany":"DE","Japan":"JP","South Korea":"KR","Brazil":"BR","Mexico":"MX","Spain":"ES","Italy":"IT"};return map[country]||"IN";}
-function getCatalog(type,year){return fetch("/api/catalog?type="+encodeURIComponent(type)+"&year="+encodeURIComponent(year)+"&region="+encodeURIComponent(getRegionCode())).then(function(r){if(!r.ok)throw new Error("TMDB latest catalog unavailable");return r.json();}).then(function(data){return (data.results||[]).map(function(x){return mapMeta(x,type);});});}
+function getCatalog(type,year,force){return fetch("/api/catalog?type="+encodeURIComponent(type)+"&year="+encodeURIComponent(year)+"&region="+encodeURIComponent(getRegionCode())+(force?"&refresh=1":"")).then(function(r){if(!r.ok)throw new Error("TMDB latest catalog unavailable");return r.json();}).then(function(data){return (data.results||[]).map(function(x){return mapMeta(x,type);});});}
 function changeYear(y){selectedYear=parseInt(y,10)||new Date().getFullYear();loadAll(selectedYear);}
 function getFullMeta(m){return cinemetaGet("/meta/"+m.type+"/"+m.id+".json").then(function(data){
 var d=data.meta||{};m.story=d.description||m.story;m.img=d.poster||m.img;m.wide=d.background||m.wide;
@@ -836,8 +858,41 @@ $("feed").innerHTML='<div id="status">Connecting to Cinemeta…</div>';
 Promise.all([getCatalog("movie",year||selectedYear),getCatalog("series",year||selectedYear)]).then(function(result){movies=result[0];series=result[1];catalogReady=true;var params=new URLSearchParams(window.location.search);var wanted=params.get("movie");if(wanted){var all=movies.concat(series);var found=all.find(function(m){return String(m.id)===wanted||String(m.tmdbId)===wanted||m.t===wanted;});if(found){var idx=movies.indexOf(found);if(idx<0){movies.push(found);idx=movies.length-1;}movie(idx);return;}}home();})
 .catch(function(err){$("feed").innerHTML='<div id="status">Could not load the catalog. '+esc(err.message||"Please try again.")+'</div><div class="empty"><button onclick="loadAll()">Retry</button></div>';});
 }
+
+// Background refresh: keep the three feeds fresh without interrupting the active screen.
+var liveRefreshBusy=false;
+function refreshHomeCatalogLive(){
+  if(liveRefreshBusy)return Promise.resolve();
+  liveRefreshBusy=true;
+  return Promise.all([getCatalog("movie",selectedYear,true),getCatalog("series",selectedYear,true)]).then(function(result){
+    function merge(oldList,newList){
+      return newList.map(function(next){
+        var old=oldList.find(function(x){return String(x.id)===String(next.id)||String(x.tmdbId||"")===String(next.tmdbId||"")&&next.tmdbId;});
+        return old?Object.assign(old,next):next;
+      });
+    }
+    movies=merge(movies.filter(function(x){return x.type!=="series";}),result[0]);
+    series=merge(series,result[1]);catalogReady=true;
+    if(currentFeedTab==="h"&&$("page").style.display==="none")home(true);
+  }).catch(function(){}).then(function(){liveRefreshBusy=false;});
+}
+function startLiveFeedRefresh(){
+  setInterval(function(){
+    if(document.visibilityState==="hidden")return;
+    if(currentFeedTab==="n")loadCineNews(false);
+    if(currentFeedTab==="h")refreshHomeCatalogLive();
+    if(currentFeedTab==="t")loadOfficialYouTubeTrailers(false);
+  },15*60*1000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"){
+      if(currentFeedTab==="n")loadCineNews(false);
+      if(currentFeedTab==="t")loadOfficialYouTubeTrailers(false);
+    }
+  });
+}
 home();
 loadAll();
+startLiveFeedRefresh();
 </script>
 </body>
 </html>
