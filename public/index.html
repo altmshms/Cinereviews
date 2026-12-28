@@ -146,6 +146,30 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:66px;display:flex;j
  .trailer-title-block>.trailer-reactions .trailer-reaction{min-height:27px;padding:0 8px;font-size:9px}
 }
 
+
+/* Cine News */
+.news-head{padding:18px 16px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.news-head h1{font-size:25px;margin:0;font-weight:850;letter-spacing:-.7px}.news-head p{margin:5px 0 0;color:#888;font-size:11px}
+.news-refresh{border:1px solid #e8e8e8;background:#fff;color:#333;border-radius:22px;padding:9px 12px;font-size:10px;letter-spacing:.4px;margin:0}
+.news-feed{padding:8px 12px 32px;display:flex;flex-direction:column;gap:15px}
+.news-card{border:1px solid #ededeb;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 3px 13px #00000008;cursor:pointer}
+.news-image{width:100%;aspect-ratio:16/9;background:#efefec center/cover no-repeat;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:800;font-size:16px;position:relative}
+.news-image:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0008)}
+.news-image span{position:relative;z-index:1}
+.news-copy{padding:12px 13px 14px}.news-category{font-size:9px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#a16a32}
+.news-title{font-size:16px;line-height:1.35;font-weight:800;margin:6px 0 9px;color:#171717}
+.news-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#858585;font-size:10px}.news-source{font-weight:750;color:#555}
+.news-empty{padding:24px 18px;color:#777;font-size:13px;line-height:1.6;text-align:center}
+.news-reader{position:fixed;inset:0;z-index:60;background:#fff;overflow-y:auto;padding:0 0 calc(30px + env(safe-area-inset-bottom));display:none}
+.news-reader.open{display:block}.news-reader-top{position:sticky;top:0;background:#fffffff2;backdrop-filter:blur(10px);padding:12px 16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.news-reader-top button{margin:0;padding:9px 13px}.news-reader-body{max-width:720px;margin:0 auto;padding:20px 18px}
+.news-reader-body h1{font-size:27px;line-height:1.18;margin:10px 0 14px;letter-spacing:-.6px}
+.news-reader-body .news-reader-image{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:8px 0 16px}
+.news-reader-summary{font-size:16px;line-height:1.75;color:#454545;margin:16px 0 20px}
+.news-attribution{border-top:1px solid #eee;padding-top:15px;color:#777;font-size:12px;line-height:1.7}
+.news-attribution a{color:#171717;font-weight:800}
+nav div{font-size:8px;letter-spacing:1px}
+
 </style>
 </head>
 <body>
@@ -153,6 +177,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;height:66px;display:flex;j
 <div id="feed"></div>
 <div id="page"></div>
 <nav id="nav"></nav>
+<div id="newsReader" class="news-reader"></div>
 <script>
 // Paste a working TMDB key between the quote marks. Do not retype the quote marks.
 // It can be the short API Key, or the long Read Access Token.
@@ -194,7 +219,7 @@ function mine(i){if(!me)return null;return rlist(i).filter(function(x){return x.
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n);}
 
 function setNav(w){
-$("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="searchPage()">'+IC.search+'Search</div><div class="'+(w==="h"?"on":"")+'" onclick="home()">'+IC.home+'Home</div><div class="'+(w==="t"?"on":"")+'" onclick="trailerPage()"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM3 8l2-5h16l-2 5M8 3l3 5M15 3l3 5"/></svg>Trailer</div><div class="'+(w==="p"?"on":"")+'" onclick="menu()">'+IC.user+'Profile</div>';
+$("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="searchPage()">'+IC.search+'Search</div><div class="'+(w==="n"?"on":"")+'" onclick="cineNewsPage()"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Cine News</div><div class="'+(w==="h"?"on":"")+'" onclick="home()">'+IC.home+'Home</div><div class="'+(w==="t"?"on":"")+'" onclick="trailerPage()"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM3 8l2-5h16l-2 5M8 3l3 5M15 3l3 5"/></svg>Trailer</div><div class="'+(w==="p"?"on":"")+'" onclick="menu()">'+IC.user+'Profile</div>';
 }
 
 function lineHtml(i){
@@ -375,6 +400,35 @@ function playTrailerIndex(index){
   window.scrollTo(0,y);
   if(starting)recordTrailerView(index);
 }
+
+
+var cineNewsArticles=[];
+function cineNewsPage(){
+  picking=-1;setNav("n");$("page").style.display="none";$("feed").style.display="block";
+  $("feed").innerHTML='<div class="news-head"><div><h1>Cine News</h1><p>Entertainment stories from trusted publications</p></div><button class="news-refresh" onclick="loadCineNews(true)">↻ Refresh</button></div><div id="cineNewsFeed" class="news-feed"><div class="news-empty">Loading the latest entertainment news…</div></div>';
+  loadCineNews(false);
+}
+function loadCineNews(force){
+  var box=$("cineNewsFeed");if(!box)return;
+  if(force)box.innerHTML='<div class="news-empty">Refreshing latest stories…</div>';
+  fetch('/api/news?country=IN'+(force?'&refresh='+Date.now():''))
+    .then(function(r){if(!r.ok)throw new Error('News feed unavailable');return r.json();})
+    .then(function(data){cineNewsArticles=data.articles||[];drawCineNews();})
+    .catch(function(){if(box)box.innerHTML='<div class="news-empty">News could not be loaded right now. Please try refreshing in a moment.</div>';});
+}
+function drawCineNews(){
+  var box=$("cineNewsFeed");if(!box)return;
+  if(!cineNewsArticles.length){box.innerHTML='<div class="news-empty">No new stories are available right now. Please check again shortly.</div>';return;}
+  box.innerHTML=cineNewsArticles.map(function(a,i){var date=a.publishedAt?new Date(a.publishedAt).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'Latest';var image=a.image?'<div class="news-image" style="background-image:url(&quot;'+esc(a.image)+'&quot;)"></div>':'<div class="news-image"><span>'+esc(a.source)+'</span></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-category">'+esc(a.category||'Entertainment')+'</div><div class="news-title">'+esc(a.title)+'</div><div class="news-meta"><span class="news-source">'+esc(a.source)+'</span><span>'+esc(date)+'　↗</span></div></div></article>';}).join('');
+}
+function openNewsArticle(i){
+  var a=cineNewsArticles[i];if(!a)return;var layer=$("newsReader");
+  var img=a.image?'<img class="news-reader-image" src="'+esc(a.image)+'" alt="">':'';
+  var summary=a.summary?'<div class="news-reader-summary">'+esc(a.summary)+'</div>':'<div class="news-reader-summary">This story is published by '+esc(a.source)+'. Open the original article to read the complete report.</div>';
+  layer.innerHTML='<div class="news-reader-top"><b>CINE NEWS</b><button class="plain" onclick="closeNewsArticle()">✕ Close</button></div><div class="news-reader-body"><div class="news-category">'+esc(a.category||'Entertainment')+'</div><h1>'+esc(a.title)+'</h1><div class="news-meta"><span class="news-source">'+esc(a.source)+'</span><span>'+esc(a.publishedAt||'')+'</span></div>'+img+summary+'<div class="news-attribution">Originally published by <b>'+esc(a.source)+'</b>.<br>Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original article ↗</a><br><small>CineReviews displays the headline and feed summary with clear source attribution. Full article rights remain with the publisher.</small></div></div>';
+  layer.classList.add('open');layer.scrollTop=0;
+}
+function closeNewsArticle(){$("newsReader").classList.remove('open');}
 
 function searchPage(){
 show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">Search</div><input id="sq" placeholder="Title, language, genre or star" oninput="doSearch()"><div id="sr"></div></div>',"s");
