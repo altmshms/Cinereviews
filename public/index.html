@@ -354,6 +354,27 @@ nav div{font-size:8px;letter-spacing:1px}
 .news-published{display:block!important;text-align:right!important;font-size:11px!important;line-height:1.35!important;font-weight:650!important;color:#888!important;white-space:normal!important;max-width:150px!important}
 .news-copy{grid-template-columns:minmax(0,1fr) auto!important;column-gap:10px!important;align-items:start!important}
 
+
+/* Movie detail: title and compact release/runtime share one aligned row */
+.detail-title-line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;min-width:0!important}
+.detail-title-main{display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;flex:1 1 auto!important}
+.detail-title-main h2{line-height:1.15!important;overflow-wrap:anywhere!important}
+.detail-poster-facts{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:0 0 auto!important;padding:0!important;margin-top:12px!important;background:transparent!important;color:#888!important;font-size:9px!important;line-height:1.2!important}
+.detail-poster-facts span{display:flex!important;flex-direction:column!important;gap:2px!important;white-space:nowrap!important}
+.detail-poster-facts strong{font-size:10px!important;color:#444!important;font-weight:650!important}
+@media(max-width:390px){.detail-title-line{gap:6px!important}.detail-title-main h2{font-size:19px!important}.detail-poster-facts{gap:7px!important;font-size:8px!important}.detail-poster-facts strong{font-size:9px!important}}
+/* Cine News: publisher + timestamp above each poster, matching Home heading treatment */
+.news-card-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:11px 13px 9px!important;background:#fff!important}
+.news-publisher-heading{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important;color:#171717!important;text-decoration:none!important;font-size:16px!important;font-weight:800!important;line-height:1.25!important;letter-spacing:0!important;overflow-wrap:anywhere!important}
+.news-heading-date{display:block!important;flex:0 0 auto!important;color:#888!important;font-size:10px!important;font-weight:600!important;text-align:right!important;white-space:nowrap!important}
+.news-image{border-radius:0!important}
+.news-actions{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;min-width:0!important;width:auto!important}
+.news-action-buttons{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;width:auto!important}
+.news-save,.news-share{padding:5px 8px!important;min-width:0!important;font-size:10px!important;line-height:1.15!important;border-radius:15px!important}
+.news-copy{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px 12px 12px!important}
+.news-source{flex:1 1 auto!important;min-width:0!important;font-size:12px!important}
+.news-published{display:none!important}
+
 </style>
 </head>
 <body>
@@ -456,7 +477,7 @@ $("feed").innerHTML=html;if(fromBack)restoreFeedScroll("h");
 function mapMeta(x,type){
 return {id:x.id,type:type,t:x.name||x.title||"Untitled",d:x.releaseInfo||x.release_date||x.first_air_date||x.year||"Release date unavailable",yr:x.year||String(x.release_date||x.first_air_date||x.releaseInfo||"").slice(0,4),l:x.language||x.original_language||"Not specified",g:(x.genres||[]).join(", ")||"Genre not listed",c:(x.cast||[]).join(", "),rt:x.runtime||"",story:x.description||x.overview||"",cast:[],trailer:"",img:x.poster||(x.poster_path?"https://image.tmdb.org/t/p/w500"+x.poster_path:""),wide:x.background||(x.backdrop_path?"https://image.tmdb.org/t/p/w1280"+x.backdrop_path:""),imdbRating:x.imdbRating||"",videos:[],tmdbOnly:true};
 }
-function movieById(id){var all=movies.concat(series),m=all.filter(function(x){return x.id===id;})[0];if(!m)return;var i=movies.indexOf(m);if(i<0){movies.push(m);i=movies.length-1;}movie(i);}
+function movieById(id){var all=movies.concat(series),m=all.filter(function(x){return String(x.id)===String(id);})[0];if(!m)return;var i=movies.indexOf(m);if(i<0){movies.push(m);i=movies.length-1;}movie(i);}
 function toggleFire(i){
 if(!me){auth(false);return;}
 var k=movies[i].t;fires[k]=fires[k]||[];
@@ -641,7 +662,7 @@ function loadCineNews(force){
 function drawCineNews(){
   var box=$("cineNewsFeed");if(!box)return;
   if(!cineNewsArticles.length){box.innerHTML='<div class="news-empty">No new stories are available right now. Please check again shortly.</div>';return;}
-  box.innerHTML=cineNewsArticles.map(function(a,i){var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var publisherHome='';try{publisherHome=new URL(a.url).origin;}catch(e){}var image='<a class="news-publisher-heading" href="#" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(\''+esc(a.source||'Publisher').replace(/\\'/g,"\\\\'")+'\')">'+esc(a.source||'Publisher')+' ↗</a><div class="news-image">'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div><span class="news-published">'+esc(date)+'</span></div></div></article>';}).join('');
+  box.innerHTML=cineNewsArticles.map(function(a,i){var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var publisherHome='';try{publisherHome=new URL(a.url).origin;}catch(e){}var image='<div class="news-card-heading"><a class="news-publisher-heading" href="#" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(\''+esc(a.source||'Publisher').replace(/\\'/g,"\\\\'")+'\')">'+esc(a.source||'Publisher')+'</a><span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div> </div></div></article>';}).join('');
 }
 function openPublisherProfile(name){
   var layer=$("newsReader");
@@ -677,11 +698,11 @@ if(m&&!m._full){m._full=true;getFullMeta(m).then(function(){if($("page").style.d
 }
 function drawMovie(i){
 var m=movies[i];
-var hero='<div class="hero detail-hero" style="'+bgp(m.wide||m.img)+'"><button class="back" onclick="backToFeed()">Back</button><h1>'+(m.wide||m.img?'':esc(m.t))+'</h1></div>';var detailFacts='<div class="detail-poster-facts"><span>Release <strong>'+esc(m.d||"Not listed")+'</strong></span><span>Runtime <strong>'+(m.rt?esc(m.rt)+" min":"Not listed")+'</strong></span></div>';
+var hero='<div class="hero detail-hero" style="'+bgp(m.wide||m.img)+'"><button class="back" onclick="backToFeed()">Back</button><h1>'+(m.wide||m.img?'':esc(m.t))+'</h1></div>';var detailFacts='';
 var detailKey=trailerReactionKey(m);var detailStats=trailerCommunityCounts[detailKey]||{views:0};
 var trailerMeta='';
 var trailer='<div class="sec" style="margin-left:0">Official trailer</div>'+renderTrailer(m)+trailerMeta;
-var userAvg=rlist(i).length?avgNum(i).toFixed(1):"—";var head='<div class="pad detail-content"><div class="title-rating"><h2 style="margin:16px 0 4px;font-size:22px">'+esc(m.t)+'</h2><span class="title-avg">★ '+userAvg+'</span></div><div class="muted">'+esc(m.g)+' · '+esc(m.l)+'</div>'+trailer;
+var userAvg=rlist(i).length?avgNum(i).toFixed(1):"—";var head='<div class="pad detail-content"><div class="detail-title-line"><div class="detail-title-main"><h2 style="margin:16px 0 4px;font-size:22px">'+esc(m.t)+'</h2><span class="title-avg">★ '+userAvg+'</span></div><div class="detail-poster-facts"><span>Release <strong>'+esc(m.d||"Not listed")+'</strong></span><span>Runtime <strong>'+(m.rt?esc(m.rt)+" min":"Not listed")+'</strong></span></div></div><div class="muted">'+esc(m.g)+' · '+esc(m.l)+'</div>'+trailer;
 var book='<div class="pad"><div class="sec" style="margin-left:0">In theatres</div><div class="action-row detail-booking-row">'+link("BookMyShow",find(m.t+" tickets BookMyShow"),"compact-booking")+link("District",find(m.t+" tickets District"),"compact-booking")+tmdbProviderHtml(m)+'</div></div>';
 var facts='';
 var tabs='<div class="tabs"><div class="'+(tab==="reviews"?"on":"")+'" onclick="movie('+i+',\'reviews\')">Reviews</div><div class="'+(tab==="cast"?"on":"")+'" onclick="movie('+i+',\'cast\')">Cast</div><div class="'+(tab==="about"?"on":"")+'" onclick="movie('+i+',\'about\')">About</div></div>';
