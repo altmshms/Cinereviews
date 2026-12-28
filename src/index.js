@@ -157,6 +157,24 @@ async function details(request, env) {
   }
 }
 
+async function personDetails(request, env) {
+  const key = env.TMDB_API_KEY;
+  if (!key) return json(500, { error: "TMDB_API_KEY is not configured." });
+  const id = String(new URL(request.url).searchParams.get("id") || "");
+  if (!/^\\d{1,12}$/.test(id)) return json(400, { error: "A valid TMDB person id is required." });
+  const { headers, queryAuth } = tmdbAuth(key);
+  const base = "https://api.themoviedb.org/3";
+  try {
+    const [person, credits] = await Promise.all([
+      tmdbRequest(`${base}/person/${id}?append_to_response=external_ids${queryAuth}`, headers),
+      tmdbRequest(`${base}/person/${id}/combined_credits${queryAuth}`, headers)
+    ]);
+    return json(200, { person, credits }, 900);
+  } catch (error) {
+    return json(502, { error: "TMDB person lookup failed", detail: String(error.message || error) });
+  }
+}
+
 const cleanKey = value =>
   String(value || "").replace(/[^a-zA-Z0-9:_-]/g, "_").slice(0, 160);
 
@@ -358,6 +376,7 @@ export default {
     if (url.pathname === "/api/news") return cineNews(request, env);
     if (url.pathname === "/api/trailers") return cineTrailers(request, env);
     if (url.pathname === "/api/tmdb") return details(request, env);
+    if (url.pathname === "/api/person") return personDetails(request, env);
     if (url.pathname === "/api/trailer-reactions") return trailerReactions(request, env);
 
     if (env.ASSETS) return env.ASSETS.fetch(request);
