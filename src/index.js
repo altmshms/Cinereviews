@@ -260,6 +260,7 @@ async function trailerReactions(request, env) {
 
 
 const NEWS_FEEDS = [
+  // Entertainment
   { source: "The Indian Express", region: "India", category: "Entertainment", url: "https://indianexpress.com/section/entertainment/feed/" },
   { source: "The Indian Express", region: "India", category: "Bollywood", url: "https://indianexpress.com/section/entertainment/bollywood/feed/" },
   { source: "The Indian Express", region: "India", category: "Hollywood", url: "https://indianexpress.com/section/entertainment/hollywood/feed/" },
@@ -268,8 +269,25 @@ const NEWS_FEEDS = [
   { source: "The Indian Express", region: "India", category: "Malayalam Cinema", url: "https://indianexpress.com/section/entertainment/malayalam/feed/" },
   { source: "Bollywood Hungama", region: "India", category: "Bollywood", url: "https://www.bollywoodhungama.com/rss/news.xml" },
   { source: "ABP Live", region: "India", category: "Bollywood", url: "https://www.abplive.com/entertainment/bollywood/feed" },
-  { source: "Variety", region: "Global", category: "World Entertainment", url: "https://variety.com/feed/" },
-  { source: "The Hollywood Reporter", region: "Global", category: "Hollywood", url: "https://www.hollywoodreporter.com/feed/" }
+  { source: "Variety", region: "Global", category: "Hollywood", url: "https://variety.com/feed/" },
+  { source: "The Hollywood Reporter", region: "Global", category: "Hollywood", url: "https://www.hollywoodreporter.com/feed/" },
+  { source: "Deadline", region: "Global", category: "Entertainment", url: "https://deadline.com/feed/" },
+  // Finance and business
+  { source: "The Economic Times", region: "India", category: "Finance", url: "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms" },
+  { source: "Mint", region: "India", category: "Business", url: "https://www.livemint.com/rss/companies" },
+  { source: "Business Standard", region: "India", category: "Business", url: "https://www.business-standard.com/rss/latest.rss" },
+  { source: "CNBC", region: "Global", category: "Finance", url: "https://www.cnbc.com/id/100003114/device/rss/rss.html" },
+  // Politics and general news
+  { source: "The Hindu", region: "India", category: "Politics", url: "https://www.thehindu.com/news/national/feeder/default.rss" },
+  { source: "The Indian Express", region: "India", category: "Politics", url: "https://indianexpress.com/section/india/feed/" },
+  { source: "BBC News", region: "Global", category: "World News", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  // Sports, technology, science and lifestyle
+  { source: "ESPN", region: "Global", category: "Sports", url: "https://www.espn.com/espn/rss/news" },
+  { source: "The Guardian", region: "Global", category: "Sports", url: "https://www.theguardian.com/sport/rss" },
+  { source: "The Verge", region: "Global", category: "Technology", url: "https://www.theverge.com/rss/index.xml" },
+  { source: "Ars Technica", region: "Global", category: "Science & Technology", url: "https://feeds.arstechnica.com/arstechnica/index" },
+  { source: "ScienceDaily", region: "Global", category: "Science", url: "https://www.sciencedaily.com/rss/all.xml" },
+  { source: "The Guardian", region: "Global", category: "Lifestyle", url: "https://www.theguardian.com/lifeandstyle/rss" }
 ];
 function xmlText(value) {
   return String(value || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -308,7 +326,7 @@ async function fetchNewsLive(country) {
   const articles=responses.flatMap(r=>r.status==="fulfilled"?r.value:[]);
   const unique=[...new Map(articles.map(a=>[a.url,a])).values()];
   unique.sort((a,b)=>(Date.parse(b.publishedAt)||0)-(Date.parse(a.publishedAt)||0));
-  return {country,updatedAt:new Date().toISOString(),sources:[...new Set(unique.map(a=>a.source))],articles:unique.slice(0,100)};
+  return {country,updatedAt:new Date().toISOString(),sources:[...new Set(unique.map(a=>a.source))],articles:unique.slice(0,250)};
 }
 async function cineNews(request,env) {
   const p=new URL(request.url).searchParams;
