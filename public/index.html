@@ -505,7 +505,6 @@ header .header-interests{position:absolute;right:12px;top:50%;transform:translat
 .publisher-feed-copy p{font-size:12px!important;line-height:1.42!important}
 .publisher-feed-copy small,.publisher-feed-copy span{font-size:11px!important}
 </style>
-\n
 <style>
 /* CINEWS final publisher navigation and motion */
 html{scroll-behavior:smooth}
@@ -528,7 +527,29 @@ html{scroll-behavior:smooth}
 .publisher-feed-page{scroll-behavior:smooth!important}
 #newsReader{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
 </style>
-\n</head>
+<style>
+/* Final CINEWS interaction corrections */
+#appHeader{position:sticky!important;top:0!important;z-index:500!important;min-height:72px!important;background:#fff!important}
+#appHeader #headerInterests{display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:501;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+#appHeader #headerInterests:focus-visible{outline:2px solid #111;outline-offset:3px}
+.cinews-interest-tray{position:relative!important;z-index:20!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:9px!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important}
+.cinews-interest-tray::-webkit-scrollbar{display:none!important}
+.cinews-interest-tray.open{height:58px!important;max-height:58px!important;padding:8px 14px!important;opacity:1!important;pointer-events:auto!important}
+.cinews-interest-tray:not(.open){height:0!important;max-height:0!important;opacity:0!important;pointer-events:none!important}
+.cinews-interest-chip,.cinews-interest-apply{position:relative!important;z-index:22!important;flex:0 0 auto!important;min-height:40px!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+.publisher-stickybar{position:sticky!important;top:0!important;z-index:1000!important;min-height:64px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:10px 14px!important;background:rgba(255,255,255,.98)!important;backdrop-filter:blur(14px)!important;border-bottom:1px solid #e7e7e7!important}
+.publisher-stickybar>b{flex:1 1 auto!important;min-width:0!important;text-align:center!important;font-size:15px!important;line-height:1.2!important;color:#171717!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.publisher-back{flex:0 0 auto!important;min-width:78px!important;min-height:42px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#ededeb!important;color:#171717!important;border:1px solid #dededb!important;border-radius:999px!important;padding:9px 12px!important;font-size:12px!important;font-weight:850!important;opacity:1!important;visibility:visible!important;z-index:1002!important;cursor:pointer!important;touch-action:manipulation!important}
+.publisher-follow{flex:0 0 auto!important;min-width:100px!important;min-height:42px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:#171717!important;color:#fff!important;border:1px solid #171717!important;border-radius:999px!important;padding:9px 13px!important;font-size:11px!important;font-weight:850!important;opacity:1!important;visibility:visible!important;z-index:1002!important;cursor:pointer!important;touch-action:manipulation!important}
+.publisher-follow.following{background:#edf5ef!important;color:#24683a!important;border-color:#cfe5d4!important}
+.publisher-profile-followline{margin:12px 0 0!important;text-align:center!important;color:#858585!important;font-size:13px!important}
+.publisher-profile-stats{display:none!important}
+.publisher-profile-tabs{margin-top:30px!important}
+.publisher-feed-page{scroll-behavior:smooth!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+#newsReader{z-index:700!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+html{scroll-behavior:smooth!important}
+</style>
+</head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="headerInterests" class="header-interests" type="button" onclick="toggleCineNewsTray()" style="display:none">☷ INTERESTS</button></header>
 <div id="feed"></div>
@@ -586,7 +607,8 @@ window.addEventListener("scroll",function(){if($("page")&&$("page").style.displa
 window.addEventListener("pagehide",persistFeedState);
 function backToFeed(){if(actorProfileReturn){var p=actorProfileReturn;actorProfileReturn=null;openCastProfile(p.id,p.name,p.tab);return;}var tab=detailReturnTab||"h";if(tab==="t")trailerPage(true);else if(tab==="n")cineNewsPage(true);else if(tab==="s")searchPage(true);else home(true);restoreFeedScroll(tab);}
 function setNav(w){
-var brand=document.querySelector("header b");if(brand)brand.textContent=w==="n"?"CINEWS":"CINEREVIEWS";
+var brand=document.getElementById("appHeaderBrand")||document.querySelector("header b");if(brand)brand.textContent=w==="n"?"CINEWS":"CINEREVIEWS";
+var interests=document.getElementById("headerInterests");if(interests)interests.style.display=w==="n"?"inline-flex":"none";
 $("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="searchPage()">'+IC.search+'Search</div><div class="'+(w==="n"?"on":"")+'" onclick="cineNewsPage()"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Cine News</div><div class="'+(w==="h"?"on":"")+'" onclick="home()">'+IC.home+'Home</div><div class="'+(w==="t"?"on":"")+'" onclick="trailerPage()"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM3 8l2-5h16l-2 5M8 3l3 5M15 3l3 5"/></svg>Trailer</div><div class="'+(w==="p"?"on":"")+'" onclick="menu()">'+IC.user+'Profile</div>';
 }
 
@@ -951,7 +973,6 @@ function openPublisherProfile(name){
   var followed=publisherIsFollowed(publisher);
   layer.innerHTML='<div class="publisher-stickybar" id="publisherSticky"><button class="publisher-back" type="button" onclick="closePublisherProfile()">← Back</button><b>'+esc(publisher)+'</b><button class="publisher-follow '+(followed?'following':'')+'" id="publisherFollowButton" onclick="togglePublisherFollow()">'+(followed?'Following ✓':'＋ Follow')+'</button></div>'+
     '<div class="publisher-profile-page publisher-feed-page"><div class="publisher-brand-row">'+(logo?'<img class="publisher-brand-logo" src="'+logo+'" alt="'+esc(publisher)+' logo" onerror="this.style.display=\'none\'">':'<div class="publisher-brand-fallback">'+esc(publisher.charAt(0).toUpperCase())+'</div>')+'</div><h1>'+esc(publisher)+'</h1><div class="publisher-profile-type">News Publisher</div><div class="publisher-profile-followline"><span id="publisherFollowCount">'+String(load("cinews_follow_count_"+publisherFollowKey(publisher),0)+(followed?1:0))+'</span> followers</div>'+
-    '<div class="publisher-profile-stats"><span><b>'+matches.length+'</b><small>Stories available</small></span><span><b>'+(latest?esc(new Date(latest).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"})):"—")+'</b><small>Latest update</small></span></div>'+
     '<div class="publisher-profile-tabs"><button id="publisherFeedTab" class="active" onclick="renderPublisherProfileTab(\'feed\')">FEED</button><button id="publisherSavedTab" onclick="renderPublisherProfileTab(\'saved\')">SAVED</button></div><div class="publisher-feed-heading" id="publisherStoriesHeading">LATEST STORIES</div><div class="publisher-feed-list" id="publisherStories"></div></div>';
   layer.dataset.publisherName=publisher;layer.classList.add("open");layer.scrollTop=0;renderPublisherProfileTab("feed");
 }
