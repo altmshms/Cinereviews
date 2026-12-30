@@ -636,9 +636,82 @@ nav.cinews-nav-hidden{transform:translateY(115%)!important;opacity:0!important;p
 .news-photo-fallback span{font-size:12px!important;letter-spacing:3px!important;font-weight:800!important}
 .news-reader-image-fallback{display:flex;min-height:210px}
 </style>
+
+<style id="cinews-final-profile-drawer-polish">
+/* Interest drawer: contained to the right, with a sticky title and scrollable choices. */
+#cineNewsInterestPanel{
+  position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 72px)!important;
+  right:0!important;left:auto!important;width:62vw!important;max-width:430px!important;min-width:0!important;
+  height:min(48vh,520px)!important;max-height:48vh!important;overflow:hidden!important;
+  box-sizing:border-box!important;padding:0 0 12px!important;background:#fff!important;
+  border:1px solid #e7e7e4!important;border-right:0!important;border-radius:0 0 0 18px!important;
+  box-shadow:-12px 14px 34px #00000018!important;z-index:950!important;
+}
+#cineNewsInterestPanel.open{display:flex!important;flex-direction:column!important}
+.cinews-interest-panel-title{
+  position:sticky!important;top:0!important;z-index:12!important;flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-height:54px!important;padding:0 15px!important;margin:0!important;
+  background:#fff!important;border-bottom:1px solid #ededeb!important;
+}
+.cinews-interest-close{border:0!important;background:#f2f2f0!important;color:#222!important;
+  border-radius:50%!important;width:32px!important;height:32px!important;font-size:16px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#cineNewsInterestTray{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;gap:8px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  max-height:none!important;height:auto!important;padding:12px 12px 16px!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#cineNewsInterestTray .cinews-interest-chip{
+  width:100%!important;min-height:42px!important;flex:0 0 auto!important;justify-content:flex-start!important;
+  text-align:left!important;padding:11px 13px!important;border-radius:14px!important;
+}
+#cineNewsInterestTray .cinews-interest-chip.active{background:#171717!important;color:#fff!important;border-color:#171717!important}
+#cineNewsInterestTray .cinews-interest-apply{display:none!important}
+#appHeader.cinews-drawer-open #headerInterests{visibility:hidden!important;pointer-events:none!important}
+
+/* News reader copy: no raw publisher HTML should be visible. */
+.news-reader-summary{white-space:pre-line!important;overflow-wrap:anywhere!important}
+
+/* Polished personal profile, matching publisher profile hierarchy. */
+.user-profile-page{background:#fff!important;min-height:100vh!important}
+.user-profile-topbar{height:58px!important;padding:0 20px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;border-bottom:1px solid #eee!important;position:sticky!important;top:0!important;background:#fff!important;z-index:20!important}
+.user-profile-topbar span{font-size:13px!important;letter-spacing:4px!important;font-weight:900!important}
+.user-profile-topbar button{border:0!important;background:#f1f1ef!important;border-radius:13px!important;width:44px!important;height:40px!important;font-size:23px!important;color:#171717!important}
+.user-profile-hero{padding:38px 20px 26px!important;text-align:center!important;background:linear-gradient(180deg,#fafaf9,#fff)!important;border-bottom:0!important}
+.user-profile-avatar{width:112px!important;height:112px!important;border-radius:28px!important;margin:0 auto 16px!important;background:#171717!important;box-shadow:0 8px 26px #00000010!important}
+.user-profile-hero h1{font-size:29px!important;letter-spacing:-.5px!important;margin:8px 0 5px!important}
+.user-profile-hero p{font-size:14px!important;color:#888!important;margin:0!important}
+.user-profile-stats{display:flex!important;justify-content:center!important;gap:46px!important;margin:22px auto 0!important}
+.user-profile-stats div{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:65px!important}
+.user-profile-stats b{font-size:20px!important;color:#171717!important}
+.user-profile-stats span{font-size:12px!important;color:#888!important}
+.profile-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding:18px 16px!important;border-bottom:1px solid #eee!important;position:sticky!important;top:58px!important;background:#fff!important;z-index:10!important}
+.profile-tabs button{border-radius:13px!important;padding:13px 4px!important;font-size:10px!important;letter-spacing:.5px!important}
+.profile-panel{padding:18px 18px 34px!important;min-height:260px!important}
+.profile-tile{gap:14px!important;padding:15px 0!important}
+.profile-tile img{width:88px!important;height:112px!important;border-radius:13px!important;flex:0 0 auto!important}
+.profile-tile-copy button{border:0!important;border-radius:10px!important;background:#f1f1ef!important;padding:8px 12px!important;margin-top:10px!important;font-size:12px!important;font-weight:750!important}
+.profile-empty{min-height:230px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:9px!important;color:#777!important}
+.profile-empty span{font-size:34px!important;color:#aaa!important}
+.profile-empty b{font-size:16px!important;color:#333!important}
+.profile-empty small{font-size:12px!important;max-width:230px!important;line-height:1.5!important}
+.profile-drawer{padding:20px!important;border-radius:22px 0 0 22px!important}
+.profile-drawer-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:20px!important}
+.profile-drawer-head b{font-size:12px!important;letter-spacing:2px!important}
+.profile-drawer .drawer-close{width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important;background:#f0f0ee!important;color:#222!important}
+.profile-drawer>button:not(.drawer-close){display:block!important;width:100%!important;text-align:left!important;margin:9px 0!important;background:#f5f5f3!important;color:#222!important;border:1px solid #e9e9e6!important}
+.profile-photo-help{display:block!important;color:#888!important;font-size:12px!important;line-height:1.5!important;margin:8px 0 16px!important}
+@media(max-width:480px){
+ #cineNewsInterestPanel{width:68vw!important;height:46vh!important;max-height:46vh!important}
+ .user-profile-hero{padding-top:30px!important}
+ .profile-tabs{gap:6px!important;padding-left:12px!important;padding-right:12px!important}
+}
+</style>
 </head>
 <body>
-<header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title">INTERESTS</div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
+<header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
 <div id="feed"></div>
 <div id="page"></div>
 <nav id="nav"></nav>
@@ -964,14 +1037,37 @@ function setCineNewsSubpageMode(active){
 }
 function toggleCineNewsTray(){
   cineNewsTrayOpen=!cineNewsTrayOpen;
-  var panel=$("cineNewsInterestPanel"),button=$("headerInterests");
+  var panel=$("cineNewsInterestPanel"),button=$("headerInterests"),appHeader=$("appHeader");
   if(cineNewsTrayOpen){cineNewsDraftSelected=cineNewsSelected.slice();drawCineNewsInterestTray();}
-  else{cineNewsSelected=cineNewsDraftSelected.length?cineNewsDraftSelected.slice():["All"];save("cinews_interests",cineNewsSelected);drawCineNews();}
-  if(panel)panel.classList.toggle("open",cineNewsTrayOpen);var appHeader=$("appHeader");if(appHeader)appHeader.classList.toggle("cinews-drawer-open",cineNewsTrayOpen);
-  if(button)button.setAttribute("aria-expanded",cineNewsTrayOpen?"true":"false");
+  if(panel)panel.classList.toggle("open",cineNewsTrayOpen);
+  if(appHeader)appHeader.classList.toggle("cinews-drawer-open",cineNewsTrayOpen);
+  if(button){button.setAttribute("aria-expanded",cineNewsTrayOpen?"true":"false");button.style.visibility=cineNewsTrayOpen?"hidden":"";}
 }
-function toggleCineNewsInterest(cat){if(cat==="All"){cineNewsDraftSelected=["All"];}else{cineNewsDraftSelected=cineNewsDraftSelected.filter(function(x){return x!=="All";});var at=cineNewsDraftSelected.indexOf(cat);if(at>=0)cineNewsDraftSelected.splice(at,1);else cineNewsDraftSelected.push(cat);if(!cineNewsDraftSelected.length)cineNewsDraftSelected=["All"];}drawCineNewsInterestTray();}
-function drawCineNewsInterestTray(){var tray=$("cineNewsInterestTray");if(!tray)return;tray.innerHTML=cineNewsCategories.map(function(c){return '<button type="button" class="cinews-interest-chip '+(cineNewsDraftSelected.indexOf(c)>=0?'active':'')+'" onclick="toggleCineNewsInterest(\''+String(c).replace(/'/g,"\\'")+'\')">'+(cineNewsDraftSelected.indexOf(c)>=0?'✓ ':'＋ ')+c+'</button>';}).join('')+'<button class="cinews-interest-apply" onclick="toggleCineNewsTray()">Apply interests ✓</button>';}
+function toggleCineNewsInterest(cat){
+  if(cat==="All"){cineNewsDraftSelected=["All"];}
+  else{
+    cineNewsDraftSelected=cineNewsDraftSelected.filter(function(x){return x!=="All";});
+    var at=cineNewsDraftSelected.indexOf(cat);
+    if(at>=0)cineNewsDraftSelected.splice(at,1);else cineNewsDraftSelected.push(cat);
+    if(!cineNewsDraftSelected.length)cineNewsDraftSelected=["All"];
+  }
+  cineNewsSelected=cineNewsDraftSelected.slice();
+  save("cinews_interests",cineNewsSelected);
+  drawCineNewsInterestTray();
+  cineNewsTrayOpen=false;
+  var panel=$("cineNewsInterestPanel"),button=$("headerInterests"),appHeader=$("appHeader");
+  if(panel)panel.classList.remove("open");
+  if(appHeader)appHeader.classList.remove("cinews-drawer-open");
+  if(button){button.setAttribute("aria-expanded","false");button.style.visibility="";}
+  drawCineNews();
+}
+function drawCineNewsInterestTray(){
+  var tray=$("cineNewsInterestTray");if(!tray)return;
+  tray.innerHTML=cineNewsCategories.map(function(c){
+    var active=cineNewsDraftSelected.indexOf(c)>=0;
+    return '<button type="button" class="cinews-interest-chip '+(active?'active':'')+'" data-category="'+esc(c)+'" onclick="toggleCineNewsInterest(this.dataset.category)">'+(active?'✓ ':'＋ ')+esc(c)+'</button>';
+  }).join("");
+}
 function cineNewsPage(fromBack){
   if(!fromBack){rememberFeedScroll();currentFeedTab="n";persistFeedState();}
   picking=-1;setNav("n");setCineNewsSubpageMode(false);$("appHeader").style.display="";$("page").style.display="none";$("feed").style.display="block";
@@ -1108,10 +1204,21 @@ function renderPublisherProfileTab(tabName){
   }).join(""):'<div class="publisher-profile-empty">'+(tabName==="saved"?"You have not saved any stories from this publisher yet.":"No articles from this publisher are available in the current feed yet.")+'</div>';
 }
 
+
+function cineNewsPlainText(value){
+  return String(value||"")
+    .replace(/<\s*br\s*\/?\s*>/gi,"\n")
+    .replace(/<\/\s*p\s*>/gi,"\n\n")
+    .replace(/<[^>]*>/g," ")
+    .replace(/&nbsp;|&#160;/gi," ")
+    .replace(/&amp;/gi,"&").replace(/&quot;/gi,'"')
+    .replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">")
+    .replace(/[ \t]+/g," ").replace(/\n[ \t]+/g,"\n").trim();
+}
 function openNewsArticle(i){
   var a=cineNewsArticles[i];if(!a)return;setCineNewsSubpageMode(true);var layer=$("newsReader");
   var img=a.image?'<img class="news-reader-image" src="'+esc(a.image)+'" alt="" loading="eager" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxy){this.dataset.proxy=\'1\';this.src=\'https://images.weserv.nl/?url=\'+encodeURIComponent(this.src)}else{this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'}"><div class="news-reader-image-fallback" style="display:none">CINEWS · '+esc(a.source||"NEWS")+'</div>':'<div class="news-reader-image-fallback">CINEWS · '+esc(a.source||"NEWS")+'</div>';
-  var summary=a.summary?'<div class="news-reader-summary">'+esc(a.summary)+'</div>':'<div class="news-reader-summary">This story is published by '+esc(a.source)+'. Open the original article to read the complete report.</div>';
+  var cleanSummary=cineNewsPlainText(a.summary);var summary=cleanSummary?'<div class="news-reader-summary">'+esc(cleanSummary)+'</div>':'<div class="news-reader-summary">This story is published by '+esc(a.source)+'. Open the original article to read the complete report.</div>';
   layer.innerHTML='<div class="news-reader-top"><b>CINE NEWS</b><button class="plain" onclick="closeNewsArticle()">✕ Close</button></div><div class="news-reader-body"><div class="news-category">'+esc(a.category||'Entertainment')+'</div><h1>'+esc(a.title)+'</h1><div class="news-meta"><span class="news-source">'+esc(a.source)+'</span><span>'+esc(a.publishedAt||'')+'</span></div>'+img+summary+'<div class="news-attribution">Originally published by <b>'+esc(a.source)+'</b>.<br>Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original article ↗</a><br><small>CineReviews displays the headline and feed summary with clear source attribution. Full article rights remain with the publisher.</small></div></div>';
   layer.classList.add('open');layer.scrollTop=0;
 }
@@ -1173,23 +1280,29 @@ wst=0;save("v15reviews",reviews);movie(i,"reviews");
 }
 
 var userProfileTab="saved";
+function userFollowingPublisherCount(){
+  var names=["ESPN","The Hindu","The Hollywood Reporter","Bollywood Hungama","ABP Live","The Indian Express","Times of India","Variety","Deadline","NDTV"];
+  return names.filter(function(n){return publisherIsFollowed(n);}).length;
+}
 function menu(){
   var first=me&&me.name?String(me.name).trim().charAt(0).toUpperCase():"G";
   var avatar=me&&me.photo?'<img src="'+esc(me.photo)+'" alt="">':first;
   var displayName=me&&me.name?me.name:"Guest Viewer";
   var email=me&&me.email?me.email:"Add your email address";
-  var drawer='<div class="profile-drawer-backdrop" id="profileDrawer" onclick="if(event.target===this)closeProfileDrawer()"><aside class="profile-drawer"><button class="drawer-close" onclick="closeProfileDrawer()">✕</button><h2>Account & Settings</h2>'+
+  var following=userFollowingPublisherCount();
+  var drawer='<div class="profile-drawer-backdrop" id="profileDrawer" onclick="if(event.target===this)closeProfileDrawer()"><aside class="profile-drawer"><div class="profile-drawer-head"><b>ACCOUNT & SETTINGS</b><button class="drawer-close" type="button" onclick="closeProfileDrawer()">✕</button></div>'+
     (me?'<button onclick="editUserProfile()">✎ Edit Profile</button><button onclick="logout()">↪ Sign Out</button>':'<button onclick="auth(false);closeProfileDrawer()">Sign In</button><button onclick="auth(true);closeProfileDrawer()">Create Account</button>')+
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
-  var body='<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>'+esc(email)+'</p><div class="user-profile-actions"><button onclick="openProfileDrawer()">☰ Account & Settings</button></div></div>'+
+  var body='<div class="user-profile-topbar"><span>PROFILE</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
+    '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>'+esc(email)+'</p>'+
+    '<div class="user-profile-stats"><div><b>0</b><span>Followers</span></div><div><b>'+following+'</b><span>Following</span></div></div></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
-    '<button class="'+(userProfileTab==="hyped"?"active":"")+'" onclick="renderUserProfileTab(\'hyped\')">HYPED</button>'+
     '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
     '<button class="'+(userProfileTab==="reviews"?"active":"")+'" onclick="renderUserProfileTab(\'reviews\')">REVIEWS</button></div>'+
     '<div class="profile-panel" id="userProfilePanel"></div>'+drawer;
   show('<div class="user-profile-page">'+body+'</div>',"p");
-  renderUserProfileTab(userProfileTab);
+  renderUserProfileTab(userProfileTab==="hyped"?"saved":userProfileTab);
 }
 function openProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.add("open");}
 function closeProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.remove("open");}
@@ -1197,34 +1310,49 @@ function renderUserProfileTab(which){
   userProfileTab=which;
   var panel=$("userProfilePanel");if(!panel)return;
   var tabs=panel.parentNode.querySelectorAll(".profile-tabs button");
-  tabs.forEach(function(b){b.classList.toggle("active",b.textContent.toLowerCase().indexOf(which==="saved"?"saved":which==="hyped"?"hyped":which==="list"?"my list":"reviews")>=0);});
+  tabs.forEach(function(b){b.classList.toggle("active",b.textContent.toLowerCase().indexOf(which==="saved"?"saved":which==="list"?"my list":"reviews")>=0);});
   var html="";
   if(which==="saved"){
-    html=savedCineNews.length?savedCineNews.map(function(a){return '<div class="profile-tile">'+(a.image?'<img src="'+esc(a.image)+'" alt="">':'')+'<div class="profile-tile-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.source||"Cine News")+'</small><button onclick="openSavedNews('+JSON.stringify(a.url||"")+')">Read story</button></div></div>';}).join(""):'<p class="muted">Your saved Cine News stories will appear here.</p>';
-  }else if(which==="hyped"){
-    var hypeItems=movies.filter(function(m){var k=trailerReactionKey(m);return (fires[k]||[]).indexOf(me&&me.phone)>=0;});
-    html=hypeItems.length?hypeItems.map(function(m){return '<div class="profile-tile">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':'')+'<div class="profile-tile-copy"><b>'+esc(m.t)+'</b><small>🔥 Added to your Hype</small></div></div>';}).join(""):'<p class="muted">Movies you Hype will appear here.</p>';
+    html=savedCineNews.length?savedCineNews.map(function(a){return '<div class="profile-tile">'+(a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy">':'')+'<div class="profile-tile-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.source||"Cine News")+'</small><button onclick="openSavedNews('+JSON.stringify(a.url||"")+')">Read story ↗</button></div></div>';}).join(""):'<div class="profile-empty"><span>▤</span><b>Your saved stories will appear here</b><small>Save articles from Cine News to read them later.</small></div>';
   }else if(which==="list"){
     var list=load("cinereviews_my_list",[]);
-    html=list.length?list.map(function(m,i){return '<div class="profile-tile">'+(m.img?'<img src="'+esc(m.img)+'" alt="">':'')+'<div class="profile-tile-copy"><b>'+esc(m.title)+'</b><small>'+esc(m.type||"Movie")+'</small><button onclick="removeFromMyList('+i+')">Remove</button></div></div>';}).join(""):'<p class="muted">Add movies or series to My List from their detail page.</p>';
+    html=list.length?list.map(function(m,i){return '<div class="profile-tile">'+(m.img?'<img src="'+esc(m.img)+'" alt="" loading="lazy">':'')+'<div class="profile-tile-copy"><b>'+esc(m.title)+'</b><small>'+esc(m.type||"Movie")+'</small><button onclick="removeFromMyList('+i+')">Remove</button></div></div>';}).join(""):'<div class="profile-empty"><span>＋</span><b>Your watchlist is empty</b><small>Add movies or series to My List from their detail page.</small></div>';
   }else{
     var mineReviews=Object.keys(reviews||{}).map(function(k){return (reviews[k]||[]).filter(function(r){return me&&r.p===me.phone;}).map(function(r){return {title:k,text:r.x,rating:r.n};});}).reduce(function(a,b){return a.concat(b);},[]);
-    html=mineReviews.length?mineReviews.map(function(r){return '<div class="profile-tile"><div class="profile-tile-copy"><b>'+esc(r.title)+'</b><small>★ '+esc(String(r.rating||"—"))+' · '+esc(r.text||"")+'</small></div></div>';}).join(""):'<p class="muted">Your movie reviews will appear here.</p>';
+    html=mineReviews.length?mineReviews.map(function(r){return '<div class="profile-tile"><div class="profile-tile-copy"><b>'+esc(r.title)+'</b><small>★ '+esc(String(r.rating||"—"))+' · '+esc(r.text||"")+'</small></div></div>';}).join(""):'<div class="profile-empty"><span>☆</span><b>Your reviews will appear here</b><small>Share your thoughts on movies and series you watch.</small></div>';
   }
   panel.innerHTML=html;
 }
 function editUserProfile(){
   closeProfileDrawer();if(!me){auth(true);return;}
-  show('<div class="profile-edit-form"><h2>Edit Profile</h2><label>Username</label><input id="editUserName" value="'+esc(me.name||"")+'" placeholder="Your name"><label>Email address</label><input id="editUserEmail" type="email" value="'+esc(me.email||"")+'" placeholder="name@example.com"><label>Profile photo (optional)</label><input id="editUserPhoto" type="file" accept="image/*"><button onclick="saveUserProfile()">Save Changes</button><button class="plain" onclick="menu()">Cancel</button></div>',"p");
+  show('<div class="profile-edit-form"><h2>Edit Profile</h2><label>Username</label><input id="editUserName" value="'+esc(me.name||"")+'" placeholder="Your name"><label>Email address (optional)</label><input id="editUserEmail" type="email" value="'+esc(me.email||"")+'" placeholder="name@example.com"><label>Profile photo</label><input id="editUserPhoto" type="file" accept="image/*"><small class="profile-photo-help">Choose a JPG, PNG or WebP image. It will be resized before saving.</small><button onclick="saveUserProfile()">Save Changes</button><button class="plain" onclick="menu()">Cancel</button></div>',"p");
 }
 function saveUserProfile(){
   if(!me)return;
-  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),file=$("editUserPhoto").files&&$("editUserPhoto").files[0];
+  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),input=$("editUserPhoto"),file=input&&input.files&&input.files[0];
   if(!name){alert("Please enter a username.");return;}
-  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){alert("Please enter a valid email address.");return;}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Please enter a valid email address.");return;}
   function finish(photo){me.name=name;me.email=email;if(photo)me.photo=photo;save("v15me",me);users=users.map(function(u){return u.phone===me.phone?me:u;});save("v15users",users);menu();}
-  if(file){if(file.size>900000){alert("Please choose an image smaller than 900 KB.");return;}var reader=new FileReader();reader.onload=function(){finish(reader.result);};reader.readAsDataURL(file);}else finish("");
+  if(!file){finish("");return;}
+  if(!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)){alert("Please choose a JPG, PNG, WebP or GIF image.");return;}
+  var reader=new FileReader();
+  reader.onerror=function(){alert("Could not read this photo. Please try another image.");};
+  reader.onload=function(){
+    var img=new Image();
+    img.onerror=function(){alert("This image could not be opened. Please choose another photo.");};
+    img.onload=function(){
+      var max=640,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+      var ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      var data=canvas.toDataURL("image/jpeg",0.78);
+      if(data.length>650000){data=canvas.toDataURL("image/jpeg",0.58);}
+      finish(data);
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
 }
+
 function addToMyList(i){
   var m=movies[i];if(!m)return;
   var list=load("cinereviews_my_list",[]);
