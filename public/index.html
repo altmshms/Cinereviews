@@ -622,6 +622,20 @@ nav.cinews-nav-hidden{transform:translateY(115%)!important;opacity:0!important;p
  #cineNewsInterestPanel .cinews-interest-chip,#cineNewsInterestPanel .cinews-interest-apply{font-size:10px!important;padding:8px 6px!important}
 }
 </style>
+<style id="cinews-drawer-click-image-fix">
+#cineNewsInterestPanel{width:54vw!important;max-width:420px!important;min-width:0!important}
+#cineNewsInterestPanel #cineNewsInterestTray{pointer-events:auto!important;position:relative!important;z-index:5!important}
+#cineNewsInterestPanel .cinews-interest-chip,#cineNewsInterestPanel .cinews-interest-apply{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;z-index:6!important}
+#appHeader.cinews-drawer-open #headerInterests{right:calc(54vw - 52px)!important;z-index:3002!important}
+.news-reader-image{display:block;width:100%;height:auto;max-height:52vh;object-fit:cover;border-radius:14px;margin:18px 0 24px}
+.news-reader-image-fallback{height:220px;align-items:center;justify-content:center;background:#f0f0ee;color:#777;font-weight:800;letter-spacing:3px;border-radius:14px;margin:18px 0 24px}
+.news-photo-fallback{background:#ededeb!important;color:#777!important}
+</style>
+<style id="cinews-image-fallback-polish">
+.news-photo-fallback{background:#ededeb!important;color:#777!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.news-photo-fallback span{font-size:12px!important;letter-spacing:3px!important;font-weight:800!important}
+.news-reader-image-fallback{display:flex;min-height:210px}
+</style>
 </head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title">INTERESTS</div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
@@ -957,7 +971,7 @@ function toggleCineNewsTray(){
   if(button)button.setAttribute("aria-expanded",cineNewsTrayOpen?"true":"false");
 }
 function toggleCineNewsInterest(cat){if(cat==="All"){cineNewsDraftSelected=["All"];}else{cineNewsDraftSelected=cineNewsDraftSelected.filter(function(x){return x!=="All";});var at=cineNewsDraftSelected.indexOf(cat);if(at>=0)cineNewsDraftSelected.splice(at,1);else cineNewsDraftSelected.push(cat);if(!cineNewsDraftSelected.length)cineNewsDraftSelected=["All"];}drawCineNewsInterestTray();}
-function drawCineNewsInterestTray(){var tray=$("cineNewsInterestTray");if(!tray)return;tray.innerHTML=cineNewsCategories.map(function(c){return '<button type="button" class="cinews-interest-chip '+(cineNewsDraftSelected.indexOf(c)>=0?'active':'')+'" onclick="toggleCineNewsInterest('+JSON.stringify(c)+')">'+(cineNewsDraftSelected.indexOf(c)>=0?'✓ ':'＋ ')+c+'</button>';}).join('')+'<button class="cinews-interest-apply" onclick="toggleCineNewsTray()">Apply interests ✓</button>';}
+function drawCineNewsInterestTray(){var tray=$("cineNewsInterestTray");if(!tray)return;tray.innerHTML=cineNewsCategories.map(function(c){return '<button type="button" class="cinews-interest-chip '+(cineNewsDraftSelected.indexOf(c)>=0?'active':'')+'" onclick="toggleCineNewsInterest(\''+String(c).replace(/'/g,"\\'")+'\')">'+(cineNewsDraftSelected.indexOf(c)>=0?'✓ ':'＋ ')+c+'</button>';}).join('')+'<button class="cinews-interest-apply" onclick="toggleCineNewsTray()">Apply interests ✓</button>';}
 function cineNewsPage(fromBack){
   if(!fromBack){rememberFeedScroll();currentFeedTab="n";persistFeedState();}
   picking=-1;setNav("n");setCineNewsSubpageMode(false);$("appHeader").style.display="";$("page").style.display="none";$("feed").style.display="block";
@@ -1096,7 +1110,7 @@ function renderPublisherProfileTab(tabName){
 
 function openNewsArticle(i){
   var a=cineNewsArticles[i];if(!a)return;setCineNewsSubpageMode(true);var layer=$("newsReader");
-  var img=a.image?'<img class="news-reader-image" src="'+esc(a.image)+'" alt="">':'';
+  var img=a.image?'<img class="news-reader-image" src="'+esc(a.image)+'" alt="" loading="eager" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxy){this.dataset.proxy=\'1\';this.src=\'https://images.weserv.nl/?url=\'+encodeURIComponent(this.src)}else{this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'}"><div class="news-reader-image-fallback" style="display:none">CINEWS · '+esc(a.source||"NEWS")+'</div>':'<div class="news-reader-image-fallback">CINEWS · '+esc(a.source||"NEWS")+'</div>';
   var summary=a.summary?'<div class="news-reader-summary">'+esc(a.summary)+'</div>':'<div class="news-reader-summary">This story is published by '+esc(a.source)+'. Open the original article to read the complete report.</div>';
   layer.innerHTML='<div class="news-reader-top"><b>CINE NEWS</b><button class="plain" onclick="closeNewsArticle()">✕ Close</button></div><div class="news-reader-body"><div class="news-category">'+esc(a.category||'Entertainment')+'</div><h1>'+esc(a.title)+'</h1><div class="news-meta"><span class="news-source">'+esc(a.source)+'</span><span>'+esc(a.publishedAt||'')+'</span></div>'+img+summary+'<div class="news-attribution">Originally published by <b>'+esc(a.source)+'</b>.<br>Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original article ↗</a><br><small>CineReviews displays the headline and feed summary with clear source attribution. Full article rights remain with the publisher.</small></div></div>';
   layer.classList.add('open');layer.scrollTop=0;
