@@ -1485,8 +1485,8 @@ function menu(){
     (me?'<button onclick="editUserProfile()">✎ Edit Profile</button><button onclick="logout()">↪ Sign Out</button>':'<button onclick="auth(false);closeProfileDrawer()">Sign In</button><button onclick="auth(true);closeProfileDrawer()">Create Account</button>')+
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
   var body='<div class="user-profile-topbar"><button type="button" class="user-profile-back" onclick="home()" aria-label="Back">←</button><span>'+esc(displayName)+'</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
-    '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>@'+esc(String(displayName||"guest").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24))+'</p><div class="user-profile-location">⌖ '+esc(me&&me.city?me.city:(me&&me.country?me.country:"Add your location"))+'</div>'+
-    '<div class="user-profile-stats"><button type="button" onclick="openUserFollows()"><b>'+following+'</b><span>Subscribed</span></button></div></div>'+
+    '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><div class="user-profile-location">'+esc(me&&me.profession?me.profession:"Member")+(me&&me.city?" · "+me.city:"")+(me&&me.country?", "+me.country:"")+'</div>'+
+    '<div class="user-profile-followline"><span>'+following+'</span> subscriptions</div></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
     '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
@@ -1560,14 +1560,14 @@ function renderUserProfileTab(which){
 }
 function editUserProfile(){
   closeProfileDrawer();if(!me){auth(true);return;}
-  show('<div class="profile-edit-form"><h2>Edit Profile</h2><label>Username</label><input id="editUserName" value="'+esc(me.name||"")+'" placeholder="Your name"><label>Email address (optional)</label><input id="editUserEmail" type="email" value="'+esc(me.email||"")+'" placeholder="name@example.com"><label>Profile photo</label><input id="editUserPhoto" type="file" accept="image/*"><small class="profile-photo-help">Choose a JPG, PNG or WebP image. It will be resized before saving.</small><button onclick="saveUserProfile()">Save Changes</button><button class="plain" onclick="menu()">Cancel</button></div>',"p");
+  show('<div class="profile-edit-form"><h2>Edit Profile</h2><label>Full name</label><input id="editUserName" value="'+esc(me.name||"")+'" placeholder="Your name"><label>Profession</label><select id="editUserProfession">'+professionOptions(me.profession||"")+'</select><label>Country</label><select id="editUserCountry" onchange="editUserPlace()">'+countryOptions(me.country||"")+'</select><label>City</label><input id="editUserCity" value="'+esc(me.city||"")+'" placeholder="Your city"><label>Email address (optional)</label><input id="editUserEmail" type="email" value="'+esc(me.email||"")+'" placeholder="name@example.com"><label>Profile photo</label><input id="editUserPhoto" type="file" accept="image/*"><small class="profile-photo-help">Choose a JPG, PNG or WebP image. It will be resized before saving.</small><button onclick="saveUserProfile()">Save Changes</button><button class="plain" onclick="menu()">Cancel</button></div>',"p");
 }
 function saveUserProfile(){
   if(!me)return;
-  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),city=$("editUserCity")?$("editUserCity").value.trim():String(me.city||""),input=$("editUserPhoto"),file=input&&input.files&&input.files[0];
+  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),city=$("editUserCity")?$("editUserCity").value.trim():String(me.city||""),country=$("editUserCountry")?$("editUserCountry").value:String(me.country||""),profession=$("editUserProfession")?$("editUserProfession").value:String(me.profession||""),input=$("editUserPhoto"),file=input&&input.files&&input.files[0];
   if(!name){alert("Please enter a username.");return;}
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Please enter a valid email address.");return;}
-  function finish(photo){me.name=name;me.email=email;me.city=city;if(photo)me.photo=photo;save("v15me",me);users=users.map(function(u){return u.phone===me.phone?me:u;});save("v15users",users);menu();}
+  function finish(photo){me.name=name;me.email=email;me.city=city;me.country=country;me.profession=profession;if(photo)me.photo=photo;save("v15me",me);users=users.map(function(u){return u.phone===me.phone?me:u;});save("v15users",users);menu();}
   if(!file){finish("");return;}
   if(!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)){alert("Please choose a JPG, PNG, WebP or GIF image.");return;}
   var reader=new FileReader();
@@ -1603,11 +1603,15 @@ show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-l
 }
 
 function opts(a){return a.map(function(x){return '<option>'+x+'</option>';}).join("");}
+var CINE_USER_PROFESSIONS=["Student","Software Engineer","Human Resources Professional","Business Professional","Entrepreneur","Teacher","Doctor","Artist / Creator","Actor / Performer","Journalist","Politician","Government Professional","Lawyer","Designer","Marketing Professional","Other"];
+function professionOptions(selected){return '<option value="">Select profession</option>'+CINE_USER_PROFESSIONS.map(function(x){return '<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(x)+'</option>';}).join("");}
+function countryOptions(selected){return '<option value="">Select country</option>'+codes.map(function(c){return '<option value="'+esc(c[0])+'" '+(c[0]===selected?'selected':'')+'>'+esc(c[0])+'</option>';}).join("");}
+function editUserPlace(){var c=$("editUserCountry").value;if($("editUserCity"))$("editUserCity").placeholder=c?"Enter city in "+c:"Your city";}
 function auth(isNew){
 signup=isNew;otp="";
 var country='<select id="co" onchange="place()"><option value="">Select country</option>'+opts(codes.map(function(c){return c[0];}))+'</select>';
 var phone='<select id="cc">'+codes.map(function(c){return '<option value="+'+c[1]+'">+'+c[1]+' '+c[0]+'</option>';}).join("")+'</select><input id="ph" type="tel" placeholder="Phone number">';
-show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">'+(isNew?"Sign up":"Log in")+'</div>'+(isNew?'<input id="nm" placeholder="Full name"><input id="em" type="email" placeholder="Email address">':'')+country+(isNew?'<select id="ci"><option value="">Select city</option></select>':'')+phone+(isNew?'<p class="muted">Date of birth</p><input id="db" type="date"><select id="ge"><option value="">Gender</option>'+opts(["Male","Female","Prefer not to say"])+'</select><p class="muted">By signing up you accept the Terms and Privacy policy in Profile.</p>':'')+'<div id="ot"></div><button id="go" onclick="send()">Send OTP</button></div>',"p");
+show('<div class="pad" style="padding-top:68px"><div class="sec" style="margin-left:0">'+(isNew?"Sign up":"Log in")+'</div>'+(isNew?'<input id="nm" placeholder="Full name"><input id="em" type="email" placeholder="Email address">':'')+country+(isNew?'<select id="ci"><option value="">Select city</option></select><label class="muted" for="pr">Profession</label><select id="pr">'+professionOptions("")+'</select>':'')+phone+(isNew?'<p class="muted">Date of birth</p><input id="db" type="date"><select id="ge"><option value="">Gender</option>'+opts(["Male","Female","Prefer not to say"])+'</select><p class="muted">By signing up you accept the Terms and Privacy policy in Profile.</p>':'')+'<div id="ot"></div><button id="go" onclick="send()">Send OTP</button></div>',"p");
 }
 function place(){
 var c=$("co").value;
@@ -1620,8 +1624,8 @@ if(!$("co").value||num.length<6||num.length>14){alert("Choose your country and e
 var old=users.filter(function(u){return u.phone===phone;})[0];
 if(signup){
 if(old){alert("Number already registered. Please log in.");return;}
-if(!$("nm").value.trim()||!/^\S+@\S+\.\S+$/.test($("em").value)||!$("ci").value||!$("db").value||!$("ge").value){alert("Please fill in all fields correctly");return;}
-pending={name:$("nm").value.trim(),email:$("em").value,phone:phone,country:$("co").value,city:$("ci").value,dob:$("db").value,gender:$("ge").value};
+if(!$("nm").value.trim()||!/^\S+@\S+\.\S+$/.test($("em").value)||!$("ci").value||!$("pr").value||!$("db").value||!$("ge").value){alert("Please fill in all fields correctly");return;}
+pending={name:$("nm").value.trim(),email:$("em").value,phone:phone,country:$("co").value,city:$("ci").value,profession:$("pr").value,dob:$("db").value,gender:$("ge").value};
 }else{
 if(!old){alert("No account found. Please sign up.");return;}
 pending=old;
@@ -2428,4 +2432,44 @@ body > #cineNewsInterestPanel .cinews-interest-panel-title{
 /* Keep the app's bottom navigation visible on actor and publisher profile overlays. */
 #newsReader.open{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
 #nav{z-index:8001!important}
+</style>
+
+<style id="cine-user-profile-actor-style-v17">
+/* Member profile identity block mirrors the actor profile's portrait/name/meta/subscriber hierarchy. */
+.user-profile-page .user-profile-hero{
+  padding:34px 22px 30px!important;
+  text-align:center!important;
+  background:#fff!important;
+  border-bottom:0!important;
+}
+.user-profile-page .user-profile-avatar{
+  width:132px!important;height:164px!important;
+  border-radius:14px!important;
+  margin:12px auto 16px!important;
+  overflow:hidden!important;
+  background:#f0f0ee!important;
+  box-shadow:none!important;
+  font-size:38px!important;
+}
+.user-profile-page .user-profile-avatar img{
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;border-radius:inherit!important;
+}
+.user-profile-page .user-profile-hero h1{
+  font-size:27px!important;line-height:1.15!important;
+  font-weight:800!important;letter-spacing:-.35px!important;
+  margin:8px 0 5px!important;color:#171717!important;
+}
+.user-profile-page .user-profile-location{
+  display:block!important;margin:9px 0 0!important;
+  color:#888!important;font-size:14px!important;
+  line-height:1.35!important;font-weight:500!important;
+}
+.user-profile-page .user-profile-followline{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;margin:12px 0 4px!important;
+  color:#888!important;font-size:14px!important;
+  line-height:1.35!important;font-weight:500!important;
+}
+.user-profile-page .user-profile-hero>p{display:none!important}
 </style>
