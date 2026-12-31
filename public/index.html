@@ -766,6 +766,35 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 .user-follow-copy small{color:#888!important}.user-follow-row strong{font-size:11px!important;color:#398451!important}
 #newsReader .news-reader-top{position:sticky!important;top:0!important;z-index:90!important;background:#fff!important}
 </style>
+<style id="cinews-dec31-final-interaction-fix">
+#appHeader{position:sticky!important;top:0!important;z-index:5000!important;overflow:visible!important}
+#cineNewsInterestPanel{
+ position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important;
+ right:0!important;left:auto!important;width:min(76vw,360px)!important;
+ height:calc(100dvh - env(safe-area-inset-top,0px) - 154px)!important;
+ max-height:none!important;min-height:0!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ padding:0!important;background:#fff!important;border:1px solid #e7e7e4!important;
+ border-right:0!important;border-radius:0 0 0 18px!important;
+ box-shadow:-8px 10px 22px rgba(0,0,0,.08)!important;z-index:4999!important;
+ transform:translateX(105%)!important;opacity:0!important;visibility:hidden!important;
+ pointer-events:none!important;transition:transform .24s ease,opacity .2s ease,visibility .24s!important;
+}
+#cineNewsInterestPanel.open{transform:translateX(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#cineNewsInterestPanel .cinews-interest-panel-title{position:relative!important;top:auto!important;flex:0 0 54px!important;min-height:54px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;padding:0 14px!important;background:#fff!important;border-bottom:1px solid #eee!important}
+#cineNewsInterestTray{display:flex!important;flex:1 1 auto!important;min-height:0!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:8px!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;touch-action:pan-y!important}
+#cineNewsInterestTray .cinews-interest-chip{flex:0 0 auto!important;width:100%!important;min-height:44px!important;touch-action:manipulation!important;pointer-events:auto!important}
+#appHeader.cinews-drawer-open #appHeaderBrand{position:absolute!important;left:14px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important}
+#appHeader.cinews-drawer-open #headerInterests{visibility:hidden!important;pointer-events:none!important}
+.profile-tabs{position:static!important;top:auto!important;z-index:auto!important}
+.user-profile-topbar{position:sticky!important;top:0!important;z-index:80!important}
+.publisher-stickybar{min-height:48px!important;padding:0 12px!important;gap:8px!important}
+.publisher-stickybar .publisher-back,.publisher-stickybar .publisher-follow{font-size:11px!important;padding:8px 11px!important;border-radius:18px!important;min-height:34px!important;white-space:nowrap!important}
+.publisher-stickybar>b{font-size:13px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#newsReader{z-index:7000!important}
+#newsReader.open{position:fixed!important;inset:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;background:#fff!important}
+#newsReader .news-reader-top{position:sticky!important;top:0!important;z-index:80!important;background:#fff!important}
+</style>
 </head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
@@ -1221,7 +1250,7 @@ function openCastProfile(personId,name,preferredTab){
     var avatar=d.profile_path?"https://image.tmdb.org/t/p/w342"+d.profile_path:"";
     castProfileCache[String(personId)]={person:d,known:known,tab:preferredTab||"known"};
     layer.querySelector(".actor-stickybar>b").textContent=d.name||name||"Cast member";
-    var actorBtn=$("actorFollowButton");if(actorBtn){actorBtn.textContent=actorIsFollowed(personId)?"✓ Following":"＋ Follow";actorBtn.classList.toggle("following",actorIsFollowed(personId));}
+    var actorBtn=$("actorFollowButton");if(actorBtn){actorBtn.textContent=actorIsFollowed(personId)?"✓ Subscribed":"＋ Subscribe";actorBtn.classList.toggle("following",actorIsFollowed(personId));}
     layer.querySelector(".publisher-profile-page").innerHTML=
       (avatar?'<img class="cast-profile-avatar-img" src="'+avatar+'" alt="'+esc(d.name||name||"Cast member")+'">':'<div class="publisher-profile-avatar">★</div>')+
       '<h1>'+esc(d.name||name||"Cast member")+'</h1>'+
@@ -1239,11 +1268,11 @@ function openCastProfile(personId,name,preferredTab){
 var activeActorFollowId="";
 function actorFollowKey(id){return "cine_actor_follow_"+String(id||"");}
 function actorIsFollowed(id){return !!load(actorFollowKey(id),false);}
-function toggleActorFollow(){var id=$("newsReader").dataset.personId;if(!id)return;var next=!actorIsFollowed(id);save(actorFollowKey(id),next);var b=$("actorFollowButton");if(b){b.textContent=next?"✓ Following":"＋ Follow";b.classList.toggle("following",next);}}
+function toggleActorFollow(){var id=$("newsReader").dataset.personId;if(!id)return;var next=!actorIsFollowed(id);save(actorFollowKey(id),next);var b=$("actorFollowButton");if(b){b.textContent=next?"✓ Subscribed":"＋ Subscribe";b.classList.toggle("following",next);}}
 var publisherProfileState={name:"",tab:"feed",indices:[]};
 function publisherFollowKey(name){return "cinews_follow_"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"_");}
 function publisherIsFollowed(name){return !!load(publisherFollowKey(name),false);}
-function togglePublisherFollow(){var name=publisherProfileState.name,key=publisherFollowKey(name),next=!publisherIsFollowed(name);save(key,next);var btn=$("publisherFollowButton"),count=$("publisherFollowCount");if(btn){btn.textContent=next?"✓ Following":"+ Follow";btn.classList.toggle("following",next);}if(count)count.textContent=String(load("cinews_follow_count_"+key,0)+(next?1:0));}
+function togglePublisherFollow(){var name=publisherProfileState.name,key=publisherFollowKey(name),next=!publisherIsFollowed(name);save(key,next);var btn=$("publisherFollowButton"),count=$("publisherFollowCount");if(btn){btn.textContent=next?"✓ Subscribed":"+ Subscribe";btn.classList.toggle("following",next);}if(count)count.textContent=String(load("cinews_follow_count_"+key,0)+(next?1:0));}
 function closePublisherProfile(){var layer=$("newsReader");if(layer){layer.classList.remove("open");layer.innerHTML="";}setCineNewsSubpageMode(false);}
 function openPublisherProfile(name){
   setCineNewsSubpageMode(true);
@@ -1252,8 +1281,8 @@ function openPublisherProfile(name){
   publisherProfileState={name:publisher,tab:"feed",indices:matches.map(function(x){return x.i;})};
   var latest=matches.length?matches[0].a.publishedAt:"",logo=matches.length?publisherLogoUrl(matches[0].a):"";
   var followed=publisherIsFollowed(publisher);
-  layer.innerHTML='<div class="publisher-stickybar" id="publisherSticky"><button class="publisher-back" type="button" onclick="closePublisherProfile()">← Back</button><b>'+esc(publisher)+'</b><button class="publisher-follow '+(followed?'following':'')+'" id="publisherFollowButton" onclick="togglePublisherFollow()">'+(followed?'Following ✓':'＋ Follow')+'</button></div>'+
-    '<div class="publisher-profile-page publisher-feed-page"><div class="publisher-brand-row">'+(logo?'<img class="publisher-brand-logo" src="'+logo+'" alt="'+esc(publisher)+' logo" onerror="this.style.display=\'none\'">':'<div class="publisher-brand-fallback">'+esc(publisher.charAt(0).toUpperCase())+'</div>')+'</div><h1>'+esc(publisher)+'</h1><div class="publisher-profile-type">News Publisher</div><div class="publisher-profile-followline"><span id="publisherFollowCount">'+String(load("cinews_follow_count_"+publisherFollowKey(publisher),0)+(followed?1:0))+'</span> followers</div>'+
+  layer.innerHTML='<div class="publisher-stickybar" id="publisherSticky"><button class="publisher-back" type="button" onclick="closePublisherProfile()">← Back</button><b>'+esc(publisher)+'</b><button class="publisher-follow '+(followed?'following':'')+'" id="publisherFollowButton" onclick="togglePublisherFollow()">'+(followed?'Subscribed ✓':'＋ Subscribe')+'</button></div>'+
+    '<div class="publisher-profile-page publisher-feed-page"><div class="publisher-brand-row">'+(logo?'<img class="publisher-brand-logo" src="'+logo+'" alt="'+esc(publisher)+' logo" onerror="this.style.display=\'none\'">':'<div class="publisher-brand-fallback">'+esc(publisher.charAt(0).toUpperCase())+'</div>')+'</div><h1>'+esc(publisher)+'</h1><div class="publisher-profile-type">News Publisher</div><div class="publisher-profile-followline"><span id="publisherFollowCount">'+String(load("cinews_follow_count_"+publisherFollowKey(publisher),0)+(followed?1:0))+'</span> subscribers</div>'+
     '<div class="publisher-profile-tabs"><button id="publisherFeedTab" class="active" onclick="renderPublisherProfileTab(\'feed\')">FEED</button><button id="publisherSavedTab" onclick="renderPublisherProfileTab(\'saved\')">SAVED</button></div><div class="publisher-feed-heading" id="publisherStoriesHeading">LATEST STORIES</div><div class="publisher-feed-list" id="publisherStories"></div></div>';
   layer.dataset.publisherName=publisher;layer.classList.add("open");layer.scrollTop=0;renderPublisherProfileTab("feed");
 }
@@ -1293,10 +1322,13 @@ function openNewsArticle(i){
   var a=cineNewsArticles[i];if(!a)return;setCineNewsSubpageMode(true);var layer=$("newsReader");
   var img=a.image?'<img class="news-reader-image" src="'+esc(a.image)+'" alt="" loading="eager" referrerpolicy="no-referrer" onerror="if(!this.dataset.proxy){this.dataset.proxy=\'1\';this.src=\'https://images.weserv.nl/?url=\'+encodeURIComponent(this.src)}else{this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'}"><div class="news-reader-image-fallback" style="display:none">CINEWS · '+esc(a.source||"NEWS")+'</div>':'<div class="news-reader-image-fallback">CINEWS · '+esc(a.source||"NEWS")+'</div>';
   var cleanSummary=cineNewsPlainText(a.summary);var summary=cleanSummary?'<div class="news-reader-summary">'+esc(cleanSummary)+'</div>':'<div class="news-reader-summary">This story is published by '+esc(a.source)+'. Open the original article to read the complete report.</div>';
-  layer.innerHTML='<div class="news-reader-top"><b>CINE NEWS</b><button class="plain" onclick="closeNewsArticle()">✕ Close</button></div><div class="news-reader-body"><div class="news-category">'+esc(a.category||'Entertainment')+'</div><h1>'+esc(a.title)+'</h1><div class="news-meta"><span class="news-source">'+esc(a.source)+'</span><span>'+esc(a.publishedAt||'')+'</span></div>'+img+summary+'<div class="news-attribution">Originally published by <b>'+esc(a.source)+'</b>.<br>Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original article ↗</a><br><small>CineReviews displays the headline and feed summary with clear source attribution. Full article rights remain with the publisher.</small></div></div>';
+  layer.innerHTML='<div class="news-reader-top"><button class="plain" onclick="closeNewsArticle()">← Back</button><b>CINE NEWS</b></div><div class="news-reader-body"><div class="news-category">'+esc(a.category||'Entertainment')+'</div><h1>'+esc(a.title)+'</h1><div class="news-meta"><span class="news-source">'+esc(a.source)+'</span><span>'+esc(a.publishedAt||'')+'</span></div>'+img+summary+'<div class="news-attribution">Originally published by <b>'+esc(a.source)+'</b>.<br>Source: <a href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original article ↗</a><br><small>CineReviews displays the headline and feed summary with clear source attribution. Full article rights remain with the publisher.</small></div></div>';
   layer.classList.add('open');layer.scrollTop=0;
 }
-function closeNewsArticle(){$("newsReader").classList.remove('open');}
+function closeNewsArticle(){
+  var layer=$("newsReader");if(layer)layer.classList.remove("open");
+  if(currentFeedTab==="n")setCineNewsSubpageMode(false);
+}
 function openSavedNews(url){
   var a=savedCineNews.find(function(x){return x.url===url;});if(!a)return;
   var i=cineNewsArticles.findIndex(function(x){return x.url===url;});
@@ -1376,7 +1408,7 @@ function menu(){
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
   var body='<div class="user-profile-topbar"><button type="button" class="user-profile-back" onclick="home()" aria-label="Back">←</button><span>'+esc(displayName)+'</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
     '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>'+esc(email)+'</p>'+
-    '<div class="user-profile-stats"><button type="button" onclick="openUserFollows()"><b>'+following+'</b><span>Follows</span></button></div></div>'+
+    '<div class="user-profile-stats"><button type="button" onclick="openUserFollows()"><b>'+following+'</b><span>Subscribed</span></button></div></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
     '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
@@ -1387,12 +1419,12 @@ function menu(){
 }
 function openUserFollows(){
   var followed=followedPublisherNames(),layer=$("newsReader");
-  layer.innerHTML='<div class="publisher-stickybar"><button class="publisher-back" type="button" onclick="closeNewsArticle()">← Back</button><b>FOLLOWING</b><span style="width:78px"></span></div><div class="user-follows-page"><h1>Following</h1><p>Publishers you follow</p><input id="userFollowsSearch" type="search" placeholder="Search followed publishers" oninput="filterUserFollows()"><div id="userFollowsList"></div></div>';
+  layer.innerHTML='<div class="publisher-stickybar"><button class="publisher-back" type="button" onclick="closeNewsArticle()">← Back</button><b>SUBSCRIBED</b><span style="width:78px"></span></div><div class="user-follows-page"><h1>Subscribed</h1><p>Publishers you subscribe to</p><input id="userFollowsSearch" type="search" placeholder="Search followed publishers" oninput="filterUserFollows()"><div id="userFollowsList"></div></div>';
   layer.classList.add("open");layer.scrollTop=0;renderUserFollows(followed);
 }
 function renderUserFollows(names){
   var host=$("userFollowsList");if(!host)return;
-  host.innerHTML=names.length?names.map(function(n){var item=CINEWS_PUBLISHERS.find(function(x){return x[0]===n;})||[n,""];var logo=item[1]?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(item[1])+'&sz=128':'';return '<button type="button" class="user-follow-row" onclick="closeNewsArticle();openPublisherProfile('+JSON.stringify(n)+')">'+(logo?'<img class="user-follow-logo" src="'+logo+'" alt="'+esc(n)+' logo" onerror="this.style.display=\'none\'">':'<span class="user-follow-avatar">'+esc(n.charAt(0))+'</span>')+'<span class="user-follow-copy"><b>'+esc(n)+'</b><small>News publisher</small></span><strong>Following ✓</strong></button>';}).join(""):'<div class="profile-empty"><b>No followed publishers found</b><small>Follow publishers from their profiles to see them here.</small></div>';
+  host.innerHTML=names.length?names.map(function(n){var item=CINEWS_PUBLISHERS.find(function(x){return x[0]===n;})||[n,""];var logo=item[1]?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(item[1])+'&sz=128':'';return '<button type="button" class="user-follow-row" onclick="closeNewsArticle();openPublisherProfile('+JSON.stringify(n)+')">'+(logo?'<img class="user-follow-logo" src="'+logo+'" alt="'+esc(n)+' logo" onerror="this.style.display=\'none\'">':'<span class="user-follow-avatar">'+esc(n.charAt(0))+'</span>')+'<span class="user-follow-copy"><b>'+esc(n)+'</b><small>News publisher</small></span><strong>Subscribed ✓</strong></button>';}).join(""):'<div class="profile-empty"><b>No subscriptions found</b><small>Subscribe to publishers from their profiles to see them here.</small></div>';
 }
 function filterUserFollows(){var q=($("userFollowsSearch").value||"").toLowerCase();renderUserFollows(followedPublisherNames().filter(function(n){return n.toLowerCase().indexOf(q)>=0;}));}
 function openProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.add("open");}
