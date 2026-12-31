@@ -1841,6 +1841,45 @@ body.cinews-scroll-locked{position:fixed!important;overflow:hidden!important;wid
 })();
 </script>
 
+
+<style id="cine-profile-universal-footer-v13">
+/* Universal profile identity styling: actor, publisher and member profiles. */
+.cast-profile-page h1,
+.publisher-profile-page h1,
+.user-profile-page .user-profile-hero h1{
+  font-size:27px!important;line-height:1.15!important;font-weight:800!important;
+  letter-spacing:-.35px!important;margin:8px 0 5px!important;
+}
+.cast-profile-page .publisher-profile-type,
+.publisher-profile-page .publisher-profile-type,
+.user-profile-page .user-profile-location{
+  color:#888!important;font-size:14px!important;line-height:1.35!important;font-weight:500!important;
+}
+.cast-profile-page .publisher-profile-followline,
+.publisher-profile-page .publisher-profile-followline,
+.user-profile-page .user-profile-followline{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;margin:12px 0 4px!important;color:#888!important;
+  font-size:14px!important;line-height:1.35!important;font-weight:500!important;
+}
+.publisher-stickybar>b,.actor-stickybar>b{
+  font-size:16px!important;line-height:1.2!important;font-weight:700!important;
+}
+.publisher-stickybar .publisher-back,.publisher-stickybar .publisher-follow,
+.actor-stickybar .publisher-back,.actor-stickybar .publisher-follow{
+  font-size:12px!important;line-height:1.2!important;font-weight:750!important;
+}
+/* Keep app navigation above actor/publisher profile reader overlays, even after scrolling. */
+body:has(#newsReader.open) #nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:9005!important;display:flex!important;transform:translateY(0)!important;
+  opacity:1!important;pointer-events:auto!important;
+}
+#newsReader.open{
+  padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
+}
+</style>
+
 </body>
 </html>
 <style id="cinews-drawer-real-final-fix">
