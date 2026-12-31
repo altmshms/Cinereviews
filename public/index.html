@@ -1898,3 +1898,67 @@ body.cinews-scroll-locked{position:fixed!important;overflow:hidden!important;wid
   background:#171717!important;color:#fff!important;border-color:#171717!important;
 }
 </style>
+
+
+<style id="cinews-drawer-narrow-native-scroll-v4">
+/* Narrower drawer with a real, bounded scrolling viewport for its options. */
+#cineNewsInterestPanel,
+#cineNewsInterestPanel.open{
+  position:fixed!important;
+  top:env(safe-area-inset-top,0px)!important;
+  right:0!important;left:auto!important;
+  width:min(70vw,320px)!important;
+  height:calc(100dvh - env(safe-area-inset-top,0px) - 150px)!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - 150px)!important;
+  min-height:0!important;
+  display:none!important;flex-direction:column!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;
+  background:#fff!important;border:1px solid #e7e7e7!important;
+  border-right:0!important;border-radius:0 0 0 14px!important;
+  box-shadow:none!important;z-index:6000!important;
+}
+#cineNewsInterestPanel.open{display:flex!important}
+#cineNewsInterestPanel .cinews-interest-panel-title{
+  flex:0 0 62px!important;height:62px!important;min-height:62px!important;
+  margin:0!important;padding:0 12px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  position:relative!important;top:auto!important;
+  background:#fff!important;border-bottom:1px solid #ededed!important;
+}
+#cineNewsInterestPanel #cineNewsInterestTray{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  padding:10px 10px 24px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  pointer-events:auto!important;
+}
+#cineNewsInterestPanel #cineNewsInterestTray .cinews-interest-chip,
+#cineNewsInterestPanel #cineNewsInterestTray .cinews-interest-apply{
+  display:flex!important;
+  width:100%!important;
+  min-height:44px!important;
+  height:auto!important;
+  flex:0 0 auto!important;
+  margin:0 0 8px!important;
+  padding:10px 11px!important;
+  box-sizing:border-box!important;
+  justify-content:flex-start!important;
+  white-space:normal!important;
+  pointer-events:auto!important;
+  touch-action:pan-y!important;
+}
+@media(max-width:390px){
+  #cineNewsInterestPanel,#cineNewsInterestPanel.open{width:72vw!important;max-width:285px!important}
+}
+</style>
