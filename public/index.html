@@ -1474,19 +1474,21 @@ var CINEWS_PUBLISHERS=[
 ];
 function followedPublisherNames(){return CINEWS_PUBLISHERS.filter(function(x){return publisherIsFollowed(x[0]);}).map(function(x){return x[0];});}
 function userFollowingPublisherCount(){return followedPublisherNames().length;}
+function userFollowingActorCount(){return Object.keys(localStorage).filter(function(k){return k.indexOf("cine_actor_follow_")===0&&load(k,false);}).length;}
+function userFollowingTotalCount(){return userFollowingPublisherCount()+userFollowingActorCount();}
 function menu(){
   setCineNewsSubpageMode(true);
   var first=me&&me.name?String(me.name).trim().charAt(0).toUpperCase():"G";
   var avatar=me&&me.photo?'<img src="'+esc(me.photo)+'" alt="">':first;
   var displayName=me&&me.name?me.name:"Guest Viewer";
   var email=me&&me.email?me.email:"Add your email address";
-  var following=userFollowingPublisherCount();
+  var following=userFollowingTotalCount();
   var drawer='<div class="profile-drawer-backdrop" id="profileDrawer" onclick="if(event.target===this)closeProfileDrawer()"><aside class="profile-drawer"><div class="profile-drawer-head"><b>ACCOUNT & SETTINGS</b><button class="drawer-close" type="button" onclick="closeProfileDrawer()">✕</button></div>'+
     (me?'<button onclick="editUserProfile()">✎ Edit Profile</button><button onclick="logout()">↪ Sign Out</button>':'<button onclick="auth(false);closeProfileDrawer()">Sign In</button><button onclick="auth(true);closeProfileDrawer()">Create Account</button>')+
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
   var body='<div class="user-profile-topbar"><button type="button" class="user-profile-back" onclick="home()" aria-label="Back">←</button><span>'+esc(displayName)+'</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
     '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><div class="user-profile-location">'+esc(me&&me.profession?me.profession:"Member")+(me&&me.city?" · "+me.city:"")+(me&&me.country?", "+me.country:"")+'</div>'+
-    '<div class="user-profile-followline"><span>'+following+'</span> subscriptions</div></div>'+
+    '<button type="button" class="user-profile-followline user-profile-subscribed-link" onclick="openUserFollows()" aria-label="View subscribed publishers and actors"><span>'+following+'</span> subscribed</button></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
     '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
@@ -2472,4 +2474,18 @@ body > #cineNewsInterestPanel .cinews-interest-panel-title{
   line-height:1.35!important;font-weight:500!important;
 }
 .user-profile-page .user-profile-hero>p{display:none!important}
+
+/* Make the subscribed count a clear, tappable entry to the user's subscriptions. */
+.user-profile-page button.user-profile-subscribed-link{
+  appearance:none!important;-webkit-appearance:none!important;
+  border:0!important;background:transparent!important;padding:0!important;
+  cursor:pointer!important;font-family:inherit!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:7px!important;margin:12px auto 4px!important;
+  color:#888!important;font-size:14px!important;line-height:1.35!important;
+  font-weight:500!important;letter-spacing:0!important;
+  box-shadow:none!important;border-radius:0!important;
+}
+.user-profile-page button.user-profile-subscribed-link:active{opacity:.65!important}
+.user-profile-page button.user-profile-subscribed-link span{font:inherit!important;color:inherit!important}
 </style>
