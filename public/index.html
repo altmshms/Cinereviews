@@ -1185,9 +1185,8 @@ function unlockCinewsBackground(){
   window.scrollTo(0,cinewsLockedScrollY);
 }
 function toggleCineNewsTray(){
-  var panel=$("cineNewsInterestPanel"),button=$("headerInterests"),appHeader=$("appHeader");
-  /* The drawer must be a direct body child: fixed descendants of sticky headers
-     can be clipped/painted behind the feed on mobile Safari. */
+  var panel=$("cineNewsInterestPanel"),button=$("headerInterests"),appHeader=$("appHeader"),brand=$("appHeaderBrand");
+  /* Portal the tray out of the sticky header stacking context for iOS Safari. */
   if(panel && panel.parentNode!==document.body) document.body.appendChild(panel);
   cineNewsTrayOpen=!cineNewsTrayOpen;
   if(cineNewsTrayOpen){cineNewsDraftSelected=cineNewsSelected.slice();drawCineNewsInterestTray();lockCinewsBackground();}
@@ -1197,6 +1196,27 @@ function toggleCineNewsTray(){
   }
   if(panel)panel.classList.toggle("open",cineNewsTrayOpen);
   if(appHeader)appHeader.classList.toggle("cinews-drawer-open",cineNewsTrayOpen);
+  /* Inline !important wins over the older, conflicting header rules in this stylesheet. */
+  if(brand){
+    brand.style.setProperty("position","absolute","important");
+    brand.style.setProperty("top","50%","important");
+    brand.style.setProperty("bottom","auto","important");
+    brand.style.setProperty("right","auto","important");
+    brand.style.setProperty("display","block","important");
+    brand.style.setProperty("visibility","visible","important");
+    brand.style.setProperty("opacity","1","important");
+    brand.style.setProperty("white-space","nowrap","important");
+    brand.style.setProperty("margin","0","important");
+    brand.style.setProperty("z-index","7002","important");
+    brand.style.setProperty("transition","left .36s cubic-bezier(.22,.75,.25,1), transform .36s cubic-bezier(.22,.75,.25,1)","important");
+    if(cineNewsTrayOpen){
+      brand.style.setProperty("left","14px","important");
+      brand.style.setProperty("transform","translateY(-50%)","important");
+    }else{
+      brand.style.setProperty("left","50%","important");
+      brand.style.setProperty("transform","translate(-50%,-50%)","important");
+    }
+  }
   if(button){button.setAttribute("aria-expanded",cineNewsTrayOpen?"true":"false");button.style.visibility=cineNewsTrayOpen?"hidden":"";}
 }
 function toggleCineNewsInterest(cat){
@@ -2185,4 +2205,10 @@ body > #cineNewsInterestPanel #cineNewsInterestTray .cinews-interest-apply{
   body > #cineNewsInterestPanel,body > #cineNewsInterestPanel.open,
   #appHeader #appHeaderBrand{transition-duration:.01ms!important}
 }
+</style>
+
+
+<style id="cinews-brand-inline-position-v9">
+#appHeader{position:sticky!important;top:0!important;overflow:visible!important;z-index:7000!important}
+#appHeader #appHeaderBrand{color:#171717!important;visibility:visible!important;opacity:1!important}
 </style>
