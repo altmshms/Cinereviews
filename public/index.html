@@ -1949,126 +1949,61 @@ body:has(#newsReader.open) #nav{
 </style>
 
 
-<style id="cine-universal-profile-layout-v15">
-/* Chris Evans actor profile is the canonical layout for all profile types. */
-#newsReader .publisher-stickybar,
-#newsReader .actor-stickybar{
-  height:52px!important;min-height:52px!important;
-  display:grid!important;grid-template-columns:104px minmax(0,1fr) 126px!important;
-  align-items:center!important;gap:6px!important;padding:0 12px!important;
-  background:#fff!important;border-bottom:1px solid #e7e7e7!important;
-  box-shadow:none!important;position:sticky!important;top:0!important;z-index:100!important;
-}
-#newsReader .publisher-stickybar>b,
-#newsReader .actor-stickybar>b{
-  text-align:center!important;font-size:15px!important;font-weight:750!important;
-  line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;
-  overflow:hidden!important;text-overflow:ellipsis!important;
-}
-#newsReader .publisher-back,#newsReader .publisher-follow{
-  height:38px!important;min-width:0!important;width:auto!important;
-  padding:0 10px!important;border-radius:22px!important;font-size:11px!important;
-  line-height:1!important;font-weight:800!important;white-space:nowrap!important;
-  box-shadow:none!important;
-}
-#newsReader .publisher-profile-page,
-#newsReader .publisher-feed-page,
-#newsReader .cast-profile-page{
-  padding:34px 22px 100px!important;text-align:center!important;
-  background:#fff!important;color:#171717!important;
-}
-#newsReader .cast-profile-avatar-img{
-  display:block!important;width:240px!important;height:300px!important;
-  max-width:72vw!important;object-fit:cover!important;
-  border-radius:22px!important;margin:10px auto 30px!important;
-}
-#newsReader .publisher-profile-avatar,
-#newsReader .publisher-brand-logo,
-#newsReader .publisher-brand-fallback{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  width:130px!important;height:130px!important;object-fit:contain!important;
-  border-radius:22px!important;margin:10px auto 20px!important;
-  background:#fff!important;border:1px solid #e5e5e5!important;
-}
-#newsReader .publisher-profile-page h1,
+<style id="cine-profile-identity-match-v16">
+/* Only copy Chris Evans' identity typography to publisher and user profiles.
+   Keep actor layout, portrait sizing, stats, tabs and spacing untouched. */
 #newsReader .publisher-feed-page h1,
-#newsReader .cast-profile-page h1,
+#newsReader .publisher-profile-page h1,
 .user-profile-page .user-profile-hero h1{
-  font-size:27px!important;line-height:1.15!important;font-weight:800!important;
-  letter-spacing:-.35px!important;margin:8px 0 5px!important;color:#171717!important;
+  font-size:27px!important;
+  line-height:1.15!important;
+  font-weight:800!important;
+  letter-spacing:-.35px!important;
+  margin:8px 0 5px!important;
+  color:#171717!important;
 }
-#newsReader .publisher-profile-type,
-#newsReader .publisher-profile-followline,
-#newsReader .actor-followline,
-.user-profile-page .user-profile-location,
-.user-profile-page .user-profile-followline{
-  color:#888!important;font-size:14px!important;line-height:1.35!important;
+#newsReader .publisher-feed-page .publisher-profile-type,
+#newsReader .publisher-profile-page .publisher-profile-type,
+.user-profile-page .user-profile-location{
+  display:block!important;
+  margin:9px 0 0!important;
+  color:#888!important;
+  font-size:14px!important;
+  line-height:1.35!important;
   font-weight:500!important;
+  letter-spacing:0!important;
 }
-#newsReader .publisher-profile-followline,
-#newsReader .actor-followline,
+#newsReader .publisher-feed-page .publisher-profile-followline,
+#newsReader .publisher-profile-page .publisher-profile-followline,
+#newsReader .cast-profile-page .actor-followline,
 .user-profile-page .user-profile-followline{
-  display:flex!important;justify-content:center!important;align-items:center!important;
-  gap:7px!important;margin:12px 0 4px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  margin:12px 0 4px!important;
+  color:#888!important;
+  font-size:14px!important;
+  line-height:1.35!important;
+  font-weight:500!important;
+  letter-spacing:0!important;
 }
-#newsReader .publisher-profile-stats{
-  display:flex!important;justify-content:center!important;gap:28px!important;
-  margin:22px 0!important;padding:0!important;border:0!important;
+#newsReader .publisher-feed-page .publisher-profile-followline span,
+#newsReader .publisher-profile-page .publisher-profile-followline span,
+#newsReader .cast-profile-page .actor-followline span,
+.user-profile-page .user-profile-followline span{
+  font:inherit!important;
+  color:inherit!important;
 }
-#newsReader .publisher-profile-stats b{font-size:18px!important;font-weight:800!important}
-#newsReader .publisher-profile-stats small{font-size:11px!important;color:#888!important}
-#newsReader .publisher-profile-tabs{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:12px!important;margin:64px 0 24px!important;padding:0 0 14px!important;
-  border-bottom:1px solid #e5e5e5!important;
+#newsReader .publisher-feed-page .publisher-profile-followline b,
+#newsReader .publisher-profile-page .publisher-profile-followline b,
+#newsReader .cast-profile-page .actor-followline b,
+.user-profile-page .user-profile-followline b{
+  font:inherit!important;
+  color:inherit!important;
 }
-#newsReader .publisher-profile-tabs button{
-  min-height:52px!important;border:0!important;border-radius:24px!important;
-  background:#f2f2f2!important;color:#777!important;font-size:13px!important;
-  font-weight:850!important;letter-spacing:1.2px!important;
-}
-#newsReader .publisher-profile-tabs button.active{
-  background:#171717!important;color:#fff!important;
-}
-#newsReader .publisher-feed-heading{
-  text-align:left!important;font-size:12px!important;letter-spacing:4px!important;
-  font-weight:900!important;color:#777!important;margin:26px 0 14px!important;
-}
-/* User hero mirrors actor: portrait, name, location and subscriber count. */
-.user-profile-page .user-profile-hero{
-  padding:34px 22px 26px!important;text-align:center!important;
-  background:#fff!important;border-bottom:0!important;
-}
-.user-profile-page .user-profile-avatar{
-  display:flex!important;width:240px!important;height:300px!important;
-  max-width:72vw!important;border-radius:22px!important;
-  margin:10px auto 30px!important;object-fit:cover!important;
-  background:#f2f2f2!important;overflow:hidden!important;
-}
-.user-profile-page .user-profile-avatar img{
-  width:100%!important;height:100%!important;object-fit:cover!important;
-}
-.user-profile-page .user-profile-location{margin:9px 0 0!important}
-.user-profile-page .profile-tabs{
-  margin:64px 22px 24px!important;padding:0 0 14px!important;
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:12px!important;border-bottom:1px solid #e5e5e5!important;
-  position:static!important;background:#fff!important;
-}
-.user-profile-page .profile-tabs button{
-  min-height:52px!important;border:0!important;border-radius:24px!important;
-  background:#f2f2f2!important;color:#777!important;font-size:12px!important;
-  font-weight:850!important;letter-spacing:1px!important;
-}
-.user-profile-page .profile-tabs button.active{background:#171717!important;color:#fff!important}
-/* Reader and navigation are siblings; keep navigation above the full-screen reader. */
-#newsReader{z-index:2147483000!important}
-#newsReader.open{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
-body #nav{
-  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
-  z-index:2147483647!important;display:flex!important;visibility:visible!important;
-  opacity:1!important;transform:none!important;pointer-events:auto!important;
-}
+/* The handle is not part of the actor identity stack; show name, location, subscribers. */
+.user-profile-page .user-profile-hero>p{display:none!important}
 </style>
 
 </body>
