@@ -1208,7 +1208,7 @@ function toggleCineNewsTray(){
     brand.style.setProperty("white-space","nowrap","important");
     brand.style.setProperty("margin","0","important");
     brand.style.setProperty("z-index","7002","important");
-    brand.style.setProperty("transition","left .36s cubic-bezier(.22,.75,.25,1), transform .36s cubic-bezier(.22,.75,.25,1)","important");
+    brand.style.setProperty("transition","left .68s cubic-bezier(.22,.75,.25,1), transform .68s cubic-bezier(.22,.75,.25,1)","important");
     if(cineNewsTrayOpen){
       brand.style.setProperty("left","14px","important");
       brand.style.setProperty("transform","translateY(-50%)","important");
@@ -2211,4 +2211,31 @@ body > #cineNewsInterestPanel #cineNewsInterestTray .cinews-interest-apply{
 <style id="cinews-brand-inline-position-v9">
 #appHeader{position:sticky!important;top:0!important;overflow:visible!important;z-index:7000!important}
 #appHeader #appHeaderBrand{color:#171717!important;visibility:visible!important;opacity:1!important}
+</style>
+
+<style id="cinews-header-type-and-motion-v10">
+/* Match INTERESTS to the CINE NEWS wordmark and center both on one header line. */
+body > #cineNewsInterestPanel .cinews-interest-panel-title{
+  display:flex!important;align-items:center!important;
+  min-height:76px!important;height:76px!important;flex-basis:76px!important;
+  padding-top:0!important;padding-bottom:0!important;
+  font-size:23px!important;line-height:1!important;
+  font-weight:900!important;letter-spacing:3px!important;
+  box-sizing:border-box!important;
+}
+/* Deliberately slower, matching open and close motion. */
+body > #cineNewsInterestPanel,
+body > #cineNewsInterestPanel.open{
+  transition-duration:.68s!important;
+  transition-timing-function:cubic-bezier(.22,.75,.25,1)!important;
+}
+#appHeader #appHeaderBrand{
+  transition:left .68s cubic-bezier(.22,.75,.25,1),
+             transform .68s cubic-bezier(.22,.75,.25,1)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body > #cineNewsInterestPanel,
+  body > #cineNewsInterestPanel.open,
+  #appHeader #appHeaderBrand{transition-duration:.01ms!important}
+}
 </style>
