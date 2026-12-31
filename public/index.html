@@ -1326,6 +1326,7 @@ function openCastProfile(personId,name,preferredTab){
       (avatar?'<img class="cast-profile-avatar-img" src="'+avatar+'" alt="'+esc(d.name||name||"Cast member")+'">':'<div class="publisher-profile-avatar">★</div>')+
       '<h1>'+esc(d.name||name||"Cast member")+'</h1>'+
       '<div class="publisher-profile-type">'+esc((d.known_for_department||"Actor")+(d.place_of_birth?" · "+d.place_of_birth:""))+'</div>'+
+      '<div class="publisher-profile-followline actor-followline"><span id="actorFollowCount">'+(actorIsFollowed(personId)?'1':'0')+'</span> subscribers</div>'+
       '<div class="publisher-profile-stats"><span><b>'+esc(String(known.length))+'</b><small>Credits shown</small></span><span><b>'+esc(d.birthday||"—")+'</b><small>Born</small></span></div>'+
       '<div class="cast-profile-tabs"></div><div id="castProfileTabContent"></div>';
     renderCastProfileTab(layer,preferredTab||"known");
@@ -1344,6 +1345,7 @@ function toggleActorFollow(){
   var next=!actorIsFollowed(id);save(actorFollowKey(id),next);
   save("cine_actor_name_"+id,layer.dataset.personName||"Cast member");
   var b=$("actorFollowButton");if(b){b.textContent=next?"✓ Subscribed":"＋ Subscribe";b.classList.toggle("following",next);}
+  var count=$("actorFollowCount");if(count)count.textContent=next?"1":"0";
 }
 var publisherProfileState={name:"",tab:"feed",indices:[]};
 function publisherFollowKey(name){return "cinews_follow_"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"_");}
@@ -1483,7 +1485,7 @@ function menu(){
     (me?'<button onclick="editUserProfile()">✎ Edit Profile</button><button onclick="logout()">↪ Sign Out</button>':'<button onclick="auth(false);closeProfileDrawer()">Sign In</button><button onclick="auth(true);closeProfileDrawer()">Create Account</button>')+
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
   var body='<div class="user-profile-topbar"><button type="button" class="user-profile-back" onclick="home()" aria-label="Back">←</button><span>'+esc(displayName)+'</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
-    '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>@'+esc(String(displayName||"guest").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24))+'</p>'+
+    '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>@'+esc(String(displayName||"guest").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,24))+'</p><div class="user-profile-location">⌖ '+esc(me&&me.city?me.city:(me&&me.country?me.country:"Add your location"))+'</div>'+
     '<div class="user-profile-stats"><button type="button" onclick="openUserFollows()"><b>'+following+'</b><span>Subscribed</span></button></div></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
@@ -1562,10 +1564,10 @@ function editUserProfile(){
 }
 function saveUserProfile(){
   if(!me)return;
-  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),input=$("editUserPhoto"),file=input&&input.files&&input.files[0];
+  var name=$("editUserName").value.trim(),email=$("editUserEmail").value.trim(),city=$("editUserCity")?$("editUserCity").value.trim():String(me.city||""),input=$("editUserPhoto"),file=input&&input.files&&input.files[0];
   if(!name){alert("Please enter a username.");return;}
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert("Please enter a valid email address.");return;}
-  function finish(photo){me.name=name;me.email=email;if(photo)me.photo=photo;save("v15me",me);users=users.map(function(u){return u.phone===me.phone?me:u;});save("v15users",users);menu();}
+  function finish(photo){me.name=name;me.email=email;me.city=city;if(photo)me.photo=photo;save("v15me",me);users=users.map(function(u){return u.phone===me.phone?me:u;});save("v15users",users);menu();}
   if(!file){finish("");return;}
   if(!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)){alert("Please choose a JPG, PNG, WebP or GIF image.");return;}
   var reader=new FileReader();
@@ -2249,4 +2251,16 @@ body > #cineNewsInterestPanel .cinews-interest-panel-title{
   display:flex!important;
   align-items:center!important;
 }
+</style>
+
+<style id="cine-profile-unified-name-location-footer-v12">
+/* Match the main profile-name scale across actor, publisher and personal profiles. */
+.cast-profile-page h1,.publisher-feed-page h1,.user-profile-page .user-profile-hero h1{font-size:27px!important;line-height:1.15!important;font-weight:800!important;letter-spacing:-.35px!important}
+.user-profile-page .user-profile-hero h1{margin:8px 0 5px!important}
+.user-profile-location{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin:9px 0 0!important;color:#888!important;font-size:14px!important;line-height:1.35!important;font-weight:500!important}
+.actor-followline{margin:12px 0 4px!important;font-size:13px!important;color:#888!important}
+.actor-followline #actorFollowCount{font-variant-numeric:tabular-nums!important}
+/* Keep the app's bottom navigation visible on actor and publisher profile overlays. */
+#newsReader.open{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+#nav{z-index:8001!important}
 </style>
