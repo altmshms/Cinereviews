@@ -1880,6 +1880,74 @@ body:has(#newsReader.open) #nav{
 }
 </style>
 
+
+<style id="cine-profile-universal-final-v14">
+/* One identity scale across actor, publisher and member profiles. */
+.cast-profile-page h1,
+.publisher-profile-page h1,
+.publisher-feed-page h1,
+.user-profile-page .user-profile-hero h1{
+  font-size:27px!important;
+  line-height:1.15!important;
+  font-weight:800!important;
+  letter-spacing:-.35px!important;
+  margin:8px 0 5px!important;
+}
+.cast-profile-page .publisher-profile-type,
+.publisher-profile-page .publisher-profile-type,
+.publisher-feed-page .publisher-profile-type,
+.user-profile-page .user-profile-location{
+  font-size:14px!important;
+  line-height:1.35!important;
+  font-weight:500!important;
+  color:#888!important;
+}
+.cast-profile-page .publisher-profile-stats,
+.publisher-profile-page .publisher-profile-stats,
+.publisher-feed-page .publisher-profile-stats,
+.user-profile-page .user-profile-followline{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:18px!important;
+  font-size:14px!important;
+  line-height:1.35!important;
+  font-weight:500!important;
+  color:#888!important;
+}
+.cast-profile-page .publisher-profile-stats b,
+.publisher-profile-page .publisher-profile-stats b,
+.publisher-feed-page .publisher-profile-stats b{
+  font-size:18px!important;
+  line-height:1.15!important;
+  font-weight:800!important;
+}
+.cast-profile-page .publisher-stickybar>b,
+.publisher-profile-page .publisher-stickybar>b,
+#newsReader .actor-stickybar>b,
+#newsReader .publisher-stickybar>b,
+.user-profile-page .user-profile-topbar span{
+  font-size:15px!important;
+  line-height:1.2!important;
+  font-weight:750!important;
+  letter-spacing:0!important;
+}
+/* Keep the app's bottom navigation above actor/publisher reader layers. */
+#nav{
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;
+  z-index:2147483000!important;
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  transform:translateY(0)!important;
+}
+#newsReader.open{
+  padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
+}
+</style>
+
 </body>
 </html>
 <style id="cinews-drawer-real-final-fix">
