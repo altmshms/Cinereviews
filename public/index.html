@@ -1205,9 +1205,9 @@ function cineNewsPage(fromBack){
 function loadCineNews(force){
   var box=$("cineNewsFeed");if(!box)return;
   var savedY=window.scrollY||window.pageYOffset||0;
-  fetch('/api/news?country=IN'+(force?'&refresh='+Date.now():''),{cache:force?"no-store":"default"})
+  fetch("/api/news?country=IN&refresh="+Date.now(),{cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error('News feed unavailable');return r.json();})
-    .then(function(data){cineNewsArticles=data.articles||[];drawCineNews();var wanted=new URLSearchParams(location.search).get("news");if(wanted){var ni=cineNewsArticles.findIndex(function(a){return a.url===wanted;});if(ni>=0){history.replaceState({},"",location.pathname);openNewsArticle(ni);}}if(currentFeedTab==="n")requestAnimationFrame(function(){window.scrollTo(0,savedY);});})
+    .then(function(data){cineNewsArticles=data.articles||[];var seen=load("cinews_article_first_seen",{}),now=Date.now();cineNewsArticles.forEach(function(a){var k=String(a.url||a.title||"");if(k&&!seen[k])seen[k]=now;});save("cinews_article_first_seen",seen);drawCineNews();var wanted=new URLSearchParams(location.search).get("news");if(wanted){var ni=cineNewsArticles.findIndex(function(a){return a.url===wanted;});if(ni>=0){history.replaceState({},"",location.pathname);openNewsArticle(ni);}}if(currentFeedTab==="n")requestAnimationFrame(function(){window.scrollTo(0,savedY);});})
     .catch(function(){if(box)box.innerHTML='<div class="news-empty">News could not be loaded right now. Please try refreshing in a moment.</div>';});
 }
 function publisherLogoUrl(article){try{return 'https://www.google.com/s2/favicons?domain_url='+encodeURIComponent(new URL(article.url).origin)+'&sz=128';}catch(e){return '';}}
@@ -1215,7 +1215,7 @@ function drawCineNews(){
   var box=$("cineNewsFeed");if(!box)return;
   var visible=cineNewsArticles.map(function(a,i){return {a:a,i:i};}).filter(function(x){return cineNewsSelected.indexOf("All")>=0||cineNewsSelected.indexOf(x.a.category)>=0||cineNewsSelected.indexOf("Entertainment")>=0&&/Bollywood|Hollywood|Cinema|Entertainment/i.test(x.a.category||"");});
   if(!visible.length){box.innerHTML='<div class="news-empty">No stories match these interests right now. Try another category or select All.</div>';return;}
-  box.innerHTML=visible.map(function(item){var a=item.a,i=item.i;var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var logo=publisherLogoUrl(a);var publisher='<button type="button" class="news-publisher-heading" data-publisher="'+esc(a.source||"Publisher")+'" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(this.dataset.publisher)">'+'<span class="news-publisher-identity">'+(logo?'<img class="news-publisher-logo" src="'+logo+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span>'+esc(a.source||'Publisher')+'</span></span></button>'  ;var image='<div class="news-card-heading">'+publisher+'<span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+'<div class="news-photo-fallback"><span>'+esc(a.source||"CINEWS")+'</span></div>'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div></div></div></article>';}).join('');
+  box.innerHTML=visible.map(function(item){var a=item.a,i=item.i;var seen=load("cinews_article_first_seen",{}),stamp=Number(seen[String(a.url||a.title||"")]||Date.now()),mins=Math.max(0,Math.floor((Date.now()-stamp)/60000));var date=mins<1?"Just arrived":mins<60?mins+" min ago":mins<1440?Math.floor(mins/60)+" hours ago":Math.floor(mins/1440)+" days ago";var logo=publisherLogoUrl(a);var publisher='<button type="button" class="news-publisher-heading" data-publisher="'+esc(a.source||"Publisher")+'" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(this.dataset.publisher)">'+'<span class="news-publisher-identity">'+(logo?'<img class="news-publisher-logo" src="'+logo+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span>'+esc(a.source||'Publisher')+'</span></span></button>'  ;var image='<div class="news-card-heading">'+publisher+'<span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+'<div class="news-photo-fallback"><span>'+esc(a.source||"CINEWS")+'</span></div>'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ Saved':'＋ Save')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div></div></div></article>';}).join('');
 }
 
 var castProfileCache={};
@@ -1271,7 +1271,7 @@ function openKnownForMovie(tmdbId,title,type,year){
 }
 function openCastProfile(personId,name,preferredTab){
   var layer=$("newsReader"),safeName=esc(name||"Cast member");
-  layer.innerHTML='<div class="publisher-stickybar actor-stickybar"><button class="publisher-back" type="button" onclick="closeNewsArticle()">← Back</button><b>'+safeName+'</b><button class="publisher-follow" id="actorFollowButton" type="button" onclick="toggleActorFollow()">＋ Follow</button></div><div class="publisher-profile-page cast-profile-page"><div class="publisher-profile-avatar">★</div><h1>'+safeName+'</h1><div class="publisher-profile-type">Actor / Cast Profile</div><div class="publisher-profile-empty">Loading biography and filmography…</div></div>';
+  layer.innerHTML='<div class="publisher-stickybar actor-stickybar"><button class="publisher-back" type="button" onclick="closeNewsArticle()">← Back</button><b>'+safeName+'</b><button class="publisher-follow" id="actorFollowButton" type="button" onclick="toggleActorFollow()">＋ Follow</button></div><div class="publisher-profile-page cast-profile-page"><div class="publisher-profile-avatar">★</div><h1>'+safeName+'</h1><div class="publisher-profile-type">Actor</div><div class="publisher-profile-empty">Loading biography and filmography…</div></div>';
   layer.dataset.personId=String(personId||"");layer.dataset.personName=String(name||"Cast member");layer.classList.add("open");layer.scrollTop=0;
   if(!personId){layer.querySelector(".publisher-profile-empty").textContent="TMDB actor ID is not available for this cast entry.";return;}
   fetch("/api/person?id="+encodeURIComponent(personId)).then(function(r){if(!r.ok)throw new Error("Actor profile unavailable");return r.json();}).then(function(data){
@@ -1280,7 +1280,8 @@ function openCastProfile(personId,name,preferredTab){
     var avatar=d.profile_path?"https://image.tmdb.org/t/p/w342"+d.profile_path:"";
     castProfileCache[String(personId)]={person:d,known:known,tab:preferredTab||"known"};
     layer.querySelector(".actor-stickybar>b").textContent=d.name||name||"Cast member";
-    var actorBtn=$("actorFollowButton");if(actorBtn){actorBtn.textContent=actorIsFollowed(personId)?"✓ Following":"＋ Follow";actorBtn.classList.toggle("following",actorIsFollowed(personId));}
+    var avatarHost=layer.querySelector(".publisher-profile-avatar");if(avatarHost)avatarHost.innerHTML=avatar?'<img src="'+esc(avatar)+'" alt="'+esc(d.name||name||"Actor")+'" loading="lazy">':'<span>★</span>';
+    var actorBtn=$("actorFollowButton");if(actorBtn){actorBtn.textContent=actorIsFollowed(personId)?"SUBSCRIBED ✓":"＋ SUBSCRIBE";actorBtn.classList.toggle("following",actorIsFollowed(personId));}
     layer.querySelector(".publisher-profile-page").innerHTML=
       (avatar?'<img class="cast-profile-avatar-img" src="'+avatar+'" alt="'+esc(d.name||name||"Cast member")+'">':'<div class="publisher-profile-avatar">★</div>')+
       '<h1>'+esc(d.name||name||"Cast member")+'</h1>'+
@@ -1298,11 +1299,11 @@ function openCastProfile(personId,name,preferredTab){
 var activeActorFollowId="";
 function actorFollowKey(id){return "cine_actor_follow_"+String(id||"");}
 function actorIsFollowed(id){return !!load(actorFollowKey(id),false);}
-function toggleActorFollow(){var id=$("newsReader").dataset.personId;if(!id)return;var next=!actorIsFollowed(id);save(actorFollowKey(id),next);var b=$("actorFollowButton");if(b){b.textContent=next?"Subscribed ✓":"＋ Subscribe";b.classList.toggle("following",next);}}
+function toggleActorFollow(){var layer=$("newsReader"),id=layer.dataset.personId;if(!id)return;var next=!actorIsFollowed(id);save(actorFollowKey(id),next);if(next){var img=layer.querySelector(".publisher-profile-avatar img");save("cine_actor_identity_"+id,{id:id,name:layer.dataset.personName||"Actor",photo:img?img.src:""});}var b=$("actorFollowButton");if(b){b.textContent=next?"SUBSCRIBED ✓":"＋ SUBSCRIBE";b.classList.toggle("following",next);}}
 var publisherProfileState={name:"",tab:"feed",indices:[]};
 function publisherFollowKey(name){return "cinews_follow_"+String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"_");}
 function publisherIsFollowed(name){return !!load(publisherFollowKey(name),false);}
-function togglePublisherFollow(){var name=publisherProfileState.name,key=publisherFollowKey(name),next=!publisherIsFollowed(name);save(key,next);var btn=$("publisherFollowButton"),count=$("publisherFollowCount");if(btn){btn.textContent=next?"Subscribed ✓":"+ Subscribe";btn.classList.toggle("following",next);}if(count)count.textContent=String(load("cinews_follow_count_"+key,0)+(next?1:0));}
+function togglePublisherFollow(){var name=publisherProfileState.name,key=publisherFollowKey(name),next=!publisherIsFollowed(name);save(key,next);var btn=$("publisherFollowButton"),count=$("publisherFollowCount");if(btn){btn.textContent=next?"SUBSCRIBED ✓":"+ SUBSCRIBE";btn.classList.toggle("following",next);}if(count)count.textContent=String(load("cinews_follow_count_"+key,0)+(next?1:0));}
 function closePublisherProfile(){var layer=$("newsReader");if(layer){layer.classList.remove("open");layer.innerHTML="";}setCineNewsSubpageMode(false);}
 function openPublisherProfile(name){
   setCineNewsSubpageMode(true);
@@ -1311,7 +1312,7 @@ function openPublisherProfile(name){
   publisherProfileState={name:publisher,tab:"feed",indices:matches.map(function(x){return x.i;})};
   var latest=matches.length?matches[0].a.publishedAt:"",logo=matches.length?publisherLogoUrl(matches[0].a):"";
   var followed=publisherIsFollowed(publisher);
-  layer.innerHTML='<div class="publisher-stickybar" id="publisherSticky"><button class="publisher-back" type="button" onclick="closePublisherProfile()">← Back</button><b>'+esc(publisher)+'</b><button class="publisher-follow '+(followed?'following':'')+'" id="publisherFollowButton" onclick="togglePublisherFollow()">'+(followed?'Subscribed ✓':'＋ Subscribe')+'</button></div>'+
+  layer.innerHTML='<div class="publisher-stickybar" id="publisherSticky"><button class="publisher-back" type="button" onclick="closePublisherProfile()">← Back</button><b>'+esc(publisher)+'</b><button class="publisher-follow '+(followed?'following':'')+'" id="publisherFollowButton" onclick="togglePublisherFollow()">'+(followed?'SUBSCRIBED ✓':'＋ SUBSCRIBE')+'</button></div>'+
     '<div class="publisher-profile-page publisher-feed-page"><div class="publisher-brand-row">'+(logo?'<img class="publisher-brand-logo" src="'+logo+'" alt="'+esc(publisher)+' logo" onerror="this.style.display=\'none\'">':'<div class="publisher-brand-fallback">'+esc(publisher.charAt(0).toUpperCase())+'</div>')+'</div><h1>'+esc(publisher)+'</h1><div class="publisher-profile-type">News Publisher</div><div class="publisher-profile-followline"><span id="publisherFollowCount">'+String(load("cinews_follow_count_"+publisherFollowKey(publisher),0)+(followed?1:0))+'</span> followers</div>'+
     '<div class="publisher-profile-tabs"><button id="publisherFeedTab" class="active" onclick="renderPublisherProfileTab(\'feed\')">FEED</button><button id="publisherSavedTab" onclick="renderPublisherProfileTab(\'saved\')">SAVED</button></div><div class="publisher-feed-heading" id="publisherStoriesHeading">LATEST STORIES</div><div class="publisher-feed-list" id="publisherStories"></div></div>';
   layer.dataset.publisherName=publisher;layer.classList.add("open");layer.scrollTop=0;renderPublisherProfileTab("feed");
@@ -1434,7 +1435,7 @@ function menu(){
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
   var body='<div class="user-profile-topbar"><button type="button" class="user-profile-back" onclick="home()" aria-label="Back">←</button><span>'+esc(displayName)+'</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
     '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><p>'+esc(email)+'</p>'+
-    '<div class="user-profile-stats"><button type="button" onclick="openUserFollows()"><b>'+following+'</b><span>Follows</span></button></div></div>'+
+    '<div class="user-profile-stats"><button type="button" onclick="openUserFollows()"><b>'+following+'</b><span>Subscribed</span></button></div></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
     '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
@@ -1443,16 +1444,30 @@ function menu(){
   show('<div class="user-profile-page">'+body+'</div>',"p");
   renderUserProfileTab(userProfileTab==="hyped"?"saved":userProfileTab);
 }
+var userFollowsTab="publishers";
 function openUserFollows(){
-  var followed=followedPublisherNames(),layer=$("newsReader");
-  layer.innerHTML='<div class="publisher-stickybar"><button class="publisher-back" type="button" onclick="closeNewsArticle()">← Back</button><b>FOLLOWING</b><span style="width:78px"></span></div><div class="user-follows-page"><h1>Following</h1><p>Publishers you follow</p><input id="userFollowsSearch" type="search" placeholder="Search followed publishers" oninput="filterUserFollows()"><div id="userFollowsList"></div></div>';
-  layer.classList.add("open");layer.scrollTop=0;renderUserFollows(followed);
+ var layer=$("newsReader");
+ layer.innerHTML='<div class="publisher-stickybar"><button class="publisher-back" type="button" onclick="closeNewsArticle()">← Back</button><b>SUBSCRIBED</b><span></span></div><div class="user-follows-page"><div class="user-follow-tabs"><button id="userFollowPublishers" class="active" onclick="switchUserFollows(\'publishers\')">PUBLISHERS</button><button id="userFollowPersonality" onclick="switchUserFollows(\'personality\')">PERSONALITY</button></div><input id="userFollowsSearch" type="search" placeholder="Search subscriptions" oninput="filterUserFollows()"><div id="userFollowsList"></div></div>';
+ layer.classList.add("open");layer.scrollTop=0;userFollowsTab="publishers";renderUserFollows();
 }
+function followedActorIdentities(){
+ var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("cine_actor_follow_")===0&&JSON.parse(localStorage.getItem(k)||"false")){var id=k.slice("cine_actor_follow_".length),data=load("cine_actor_identity_"+id,null);if(data)out.push(data);}}}catch(e){}return out;
+}
+function switchUserFollows(tab){userFollowsTab=tab;var p=$("userFollowPublishers"),a=$("userFollowPersonality");if(p)p.classList.toggle("active",tab==="publishers");if(a)a.classList.toggle("active",tab==="personality");filterUserFollows();}
 function renderUserFollows(names){
-  var host=$("userFollowsList");if(!host)return;
-  host.innerHTML=names.length?names.map(function(n){var item=CINEWS_PUBLISHERS.find(function(x){return x[0]===n;})||[n,""];var logo=item[1]?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(item[1])+'&sz=128':'';return '<button type="button" class="user-follow-row" onclick="closeNewsArticle();openPublisherProfile('+JSON.stringify(n)+')">'+(logo?'<img class="user-follow-logo" src="'+logo+'" alt="'+esc(n)+' logo" onerror="this.style.display=\'none\'">':'<span class="user-follow-avatar">'+esc(n.charAt(0))+'</span>')+'<span class="user-follow-copy"><b>'+esc(n)+'</b><small>News publisher</small></span><strong>Subscribed ✓</strong></button>';}).join(""):'<div class="profile-empty"><b>No followed publishers found</b><small>Follow publishers from their profiles to see them here.</small></div>';
+ var host=$("userFollowsList");if(!host)return;
+ var q=($("userFollowsSearch")&&$("userFollowsSearch").value||"").toLowerCase();
+ if(userFollowsTab==="publishers"){
+  var list=(names||followedPublisherNames()).filter(function(n){return n.toLowerCase().indexOf(q)>=0;});
+  host.innerHTML=list.length?list.map(function(n){var item=CINEWS_PUBLISHERS.find(function(x){return x[0]===n;})||[n,""];var logo=item[1]?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(item[1])+'&sz=128':'';var following=publisherIsFollowed(n);return '<div class="user-follow-row">'+(logo?'<img class="user-follow-logo" src="'+logo+'" alt="" onerror="this.style.display=\'none\'">':'<span class="user-follow-avatar">'+esc(n.charAt(0))+'</span>')+'<button class="user-follow-copy" type="button" onclick="closeNewsArticle();openPublisherProfile('+JSON.stringify(n)+')"><b>'+esc(n)+'</b><small>News publisher</small></button><button class="user-follow-toggle" type="button" onclick="event.stopPropagation();togglePublisherFromList('+JSON.stringify(n)+')">'+(following?'SUBSCRIBED':'SUBSCRIBE')+'</button></div>';}).join(""):'<div class="profile-empty">No subscribed publishers yet.</div>';
+ }else{
+  var actors=followedActorIdentities().filter(function(x){return String(x.name||"").toLowerCase().indexOf(q)>=0;});
+  host.innerHTML=actors.length?actors.map(function(x){return '<div class="user-follow-row">'+(x.photo?'<img class="user-follow-logo" src="'+esc(x.photo)+'" alt="" loading="lazy">':'<span class="user-follow-avatar">'+esc(String(x.name||"A").charAt(0))+'</span>')+'<button class="user-follow-copy" type="button" onclick="closeNewsArticle();openCastProfile('+JSON.stringify(x.id)+','+JSON.stringify(x.name)+')"><b>'+esc(x.name)+'</b><small>Actor</small></button><button class="user-follow-toggle" type="button" onclick="toggleActorFromList('+JSON.stringify(x.id)+')">SUBSCRIBED</button></div>';}).join(""):'<div class="profile-empty">No subscribed personalities yet. Open an actor profile and tap Subscribe.</div>';
+ }
 }
-function filterUserFollows(){var q=($("userFollowsSearch").value||"").toLowerCase();renderUserFollows(followedPublisherNames().filter(function(n){return n.toLowerCase().indexOf(q)>=0;}));}
+function togglePublisherFromList(name){var key=publisherFollowKey(name);save(key,!publisherIsFollowed(name));renderUserFollows();}
+function toggleActorFromList(id){save(actorFollowKey(id),false);renderUserFollows();}
+function filterUserFollows(){renderUserFollows();}
 function openProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.add("open");}
 function closeProfileDrawer(){var d=$("profileDrawer");if(d)d.classList.remove("open");}
 function renderUserProfileTab(which){
@@ -1465,7 +1480,7 @@ function renderUserProfileTab(which){
     html=savedCineNews.length?savedCineNews.map(function(a){return '<button type="button" class="profile-tile profile-saved-click" onclick="openSavedNews('+JSON.stringify(a.url||"")+')">'+(a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy">':'')+'<span class="profile-tile-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.source||"Cine News")+'</small><strong>Read story ↗</strong></span></button>';}).join(""):'<div class="profile-empty"><span>▤</span><b>Your saved stories will appear here</b><small>Save articles from Cine News to read them later.</small></div>';
   }else if(which==="list"){
     var list=load("cinereviews_my_list",[]);
-    html=list.length?list.map(function(m,i){return '<div class="profile-tile">'+(m.img?'<img src="'+esc(m.img)+'" alt="" loading="lazy">':'')+'<div class="profile-tile-copy"><b>'+esc(m.title)+'</b><small>'+esc(m.type||"Movie")+'</small><button onclick="removeFromMyList('+i+')">Remove</button></div></div>';}).join(""):'<div class="profile-empty"><span>＋</span><b>Your watchlist is empty</b><small>Add movies or series to My List from their detail page.</small></div>';
+    html=list.length?list.map(function(m,i){return '<div class="profile-tile my-list-open" role="button" tabindex="0" onclick="openMyListItem('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openMyListItem('+i+')}">'+(m.img?'<img src="'+esc(m.img)+'" alt="" loading="lazy">':'')+'<div class="profile-tile-copy"><b>'+esc(m.title)+'</b><small>'+esc(m.type||"Movie")+'</small><button type="button" onclick="event.stopPropagation();removeFromMyList('+i+')">Remove</button></div></div>';}).join(""):'<div class="profile-empty"><span>＋</span><b>Your watchlist is empty</b><small>Add movies or series to My List from their detail page.</small></div>';
   }else{
     var mineReviews=Object.keys(reviews||{}).map(function(k){return (reviews[k]||[]).filter(function(r){return me&&r.p===me.phone;}).map(function(r){return {title:k,text:r.x,rating:r.n};});}).reduce(function(a,b){return a.concat(b);},[]);
     html=mineReviews.length?mineReviews.map(function(r){return '<div class="profile-tile"><div class="profile-tile-copy"><b>'+esc(r.title)+'</b><small>★ '+esc(String(r.rating||"—"))+' · '+esc(r.text||"")+'</small></div></div>';}).join(""):'<div class="profile-empty"><span>☆</span><b>Your reviews will appear here</b><small>Share your thoughts on movies and series you watch.</small></div>';
@@ -1507,6 +1522,12 @@ function addToMyList(i){
   var list=load("cinereviews_my_list",[]);
   if(!list.some(function(x){return x.title===m.t;})){list.unshift({title:m.t,img:m.img||"",type:"Movie",id:m.tmdbId||m.id||""});save("cinereviews_my_list",list);}
   alert("Added to My List");
+}
+function openMyListItem(i){
+ var item=load("cinereviews_my_list",[])[i];if(!item)return;
+ var found=movies.findIndex(function(m){return String(m.tmdbId||m.id||"")===String(item.id||"")||String(m.t||"").toLowerCase()===String(item.title||"").toLowerCase();});
+ if(found>=0){movie(found);return;}if(item.id){movieById(item.id);return;}
+ alert("This title is not in the current catalogue yet. Refresh the Home feed and try again.");
 }
 function removeFromMyList(i){var list=load("cinereviews_my_list",[]);list.splice(i,1);save("cinereviews_my_list",list);renderUserProfileTab("list");}
 
@@ -1635,16 +1656,11 @@ function refreshHomeCatalogLive(){
   }).catch(function(){}).then(function(){liveRefreshBusy=false;});
 }
 function startLiveFeedRefresh(){
-  setInterval(function(){
-    if(document.visibilityState==="hidden")return;
-    if(currentFeedTab==="n")loadCineNews(false);
-    if(currentFeedTab==="h")refreshHomeCatalogLive();
-    if(currentFeedTab==="t")loadOfficialYouTubeTrailers(false);
-  },15*60*1000);
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="visible"){
-      if(currentFeedTab==="n")loadCineNews(false);
-      if(currentFeedTab==="t")loadOfficialYouTubeTrailers(false);
+      if(currentFeedTab==="n")loadCineNews(true);
+      if(currentFeedTab==="h")refreshHomeCatalogLive();
+      if(currentFeedTab==="t")loadOfficialYouTubeTrailers(true);
     }
   });
 }
@@ -1689,16 +1705,26 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 .user-follow-copy b{color:#171717!important;font-size:15px!important;white-space:normal!important}
 .user-follow-row strong{font-size:11px!important;white-space:nowrap!important}
 </style>
-
-<style id="home-filter-v22">
-.home-filter-wrap{position:relative;margin:10px 14px 16px;z-index:5}
-.home-filter-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 14px;border:1px solid #e8e8e8;border-radius:12px;background:#fff;color:#171717;font-size:13px;font-weight:650;letter-spacing:.02em}
-.home-filter-panel{display:none;grid-template-columns:1fr 1fr;gap:10px;padding:13px;margin-top:8px;border:1px solid #e8e8e8;border-radius:14px;background:#fff}
+<style id="cine-reviews-jan-2027-fixes">
+.publisher-follow,.actor-stickybar .publisher-follow,.user-follows-page strong,.user-profile-stats span,.publisher-profile-followline{text-transform:uppercase!important;letter-spacing:.045em!important}
+.user-follows-page .publisher-stickybar{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important}
+.user-follows-page .publisher-stickybar>b{justify-self:center!important;text-align:center!important}
+.user-follows-page .publisher-stickybar .publisher-back{justify-self:start!important}
+.user-follows-page .publisher-stickybar>span{justify-self:end!important}
+.home-filter-wrap{margin:8px 16px 14px;position:relative;z-index:4}
+.home-filter-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border:1px solid #e8e8e8;border-radius:13px;background:#fff;color:#171717;font-weight:800;letter-spacing:.06em}
+.home-filter-panel{display:none;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;padding:12px;margin-top:8px;border:1px solid #e8e8e8;border-radius:13px;background:#fff}
 .home-filter-panel.open{display:grid}
-.home-filter-panel label{display:flex;flex-direction:column;gap:6px;color:#666;font-size:11px;font-weight:600}
-.home-filter-panel select{width:100%;min-width:0;height:39px;padding:0 9px;border:1px solid #e5e5e5;border-radius:9px;background:#fafafa;color:#171717;font-size:12px}
-.home-filter-clear{grid-column:1/-1;justify-self:start;border:0;background:transparent;color:#555;text-decoration:underline;padding:5px 0;font-size:12px}
-@media(max-width:380px){.home-filter-panel{grid-template-columns:1fr}}
+.home-filter-panel label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:800;letter-spacing:.06em;color:#777}
+.home-filter-panel select{max-width:100%;min-width:0;padding:10px 7px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#171717;font-size:12px}
+.home-filter-panel>button{padding:10px 8px;border:0;border-radius:9px;background:#f1f1ef;font-size:10px;font-weight:800;white-space:nowrap}
+.my-list-open{cursor:pointer}
+.my-list-open:focus-visible{outline:2px solid #777;outline-offset:3px}
+@media(max-width:420px){.home-filter-panel{grid-template-columns:1fr 1fr}.home-filter-panel>button{grid-column:1/-1}}
 </style>
-</body>
+<style id="cine-actor-profile-image-fix">.cast-profile-page .publisher-profile-avatar{width:112px;height:112px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#f0f0ed}.cast-profile-page .publisher-profile-avatar img{width:100%;height:100%;object-fit:cover}.publisher-follow{text-transform:uppercase!important}</style><style id="cine-follow-list-tabs">.user-follow-tabs{display:flex;gap:8px;margin:8px 0 14px}.user-follow-tabs button{flex:1;padding:12px 8px;border:1px solid #e7e7e7;border-radius:10px;background:#fff;font-size:11px;font-weight:800;letter-spacing:.05em}.user-follow-tabs button.active{background:#171717;color:#fff;border-color:#171717}.user-follow-toggle{border:0;border-radius:20px;padding:9px 11px;background:#f0f0ed;font-size:10px;font-weight:800;white-space:nowrap}.user-follow-copy{border:0;background:transparent;text-align:left;min-width:0}</style></body>
 </html>
+<style id="home-filter-header-placement">
+.home-filter-wrap{position:sticky!important;top:58px!important;z-index:110!important;margin:0 0 12px!important;padding:8px 14px!important;background:#fff!important;border-bottom:1px solid #eee!important}
+.home-filter-panel{box-shadow:0 8px 24px rgba(0,0,0,.08)!important}
+</style>
