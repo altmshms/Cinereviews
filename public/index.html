@@ -2541,3 +2541,13 @@ body > #cineNewsInterestPanel .cinews-interest-panel-title{
 .user-follows-page .user-follow-copy b{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 @media(max-width:390px){.user-follows-page .user-follow-toggle{font-size:10px!important;padding:8px!important}}
 </style>
+
+<style id="home-filter-header-brand-alignment-v21">
+/* Keep the CineReviews wordmark entirely in the exposed header area while the Home filter drawer is open. */
+#appHeader.home-filter-open{position:sticky!important;overflow:visible!important;isolation:isolate!important}
+#appHeader.home-filter-open #appHeaderBrand{position:absolute!important;left:12px!important;right:auto!important;top:50%!important;margin:0!important;transform:translateY(-50%)!important;transform-origin:left center!important;font-size:18px!important;line-height:1!important;letter-spacing:3px!important;white-space:nowrap!important;z-index:100001!important;max-width:calc(40vw - 20px)!important;overflow:hidden!important}
+#homeFilterPanel{z-index:100000!important}
+.home-filter-head{min-height:76px!important;height:76px!important;flex:0 0 76px!important;padding:0 14px!important;align-items:center!important}
+.home-filter-head b{font-size:18px!important;line-height:1!important;letter-spacing:3px!important;font-weight:900!important;text-transform:uppercase!important}
+@media(max-width:390px){#appHeader.home-filter-open #appHeaderBrand{left:10px!important;max-width:calc(40vw - 16px)!important;font-size:16px!important;letter-spacing:2.5px!important}}
+</style>
