@@ -1113,7 +1113,39 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 @media(prefers-reduced-motion:reduce){
   body > #homeFilterPanel,body > #homeFilterPanel.open,#appHeader #appHeaderBrand{transition-duration:.01ms!important}
 }
-</style></head>
+</style>
+<style id="trailer-sticky-playing-only-v1">
+#trailerStickyDock{
+  position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 76px)!important;
+  left:0!important;right:0!important;width:100%!important;max-width:100vw!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  background:#050505!important;color:#fff!important;z-index:8500!important;
+  box-shadow:0 5px 18px #0003!important;
+}
+#trailerStickyDock .sticky-trailer-frame{
+  width:100%!important;aspect-ratio:16/9!important;position:relative!important;
+  overflow:hidden!important;background:#000!important;
+}
+#trailerStickyDock iframe{display:block!important;width:100%!important;height:100%!important;border:0!important}
+#trailerStickyDock .sticky-trailer-title{
+  min-height:30px!important;padding:7px 13px!important;box-sizing:border-box!important;
+  font-size:12px!important;line-height:1.25!important;font-weight:750!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  background:#101010!important;color:#fff!important;
+}
+#trailerStickyDock .sticky-trailer-title span{color:#bdbdbd!important;font-weight:600!important}
+.trailer-thumb.is-playing{background-color:#111!important}
+@media(prefers-reduced-motion:reduce){#trailerStickyDock{transition:none!important}}
+</style>
+
+<style id="trailer-paused-inline-scroll-v1">
+.trailer-thumb.has-paused-player:after,.trailer-thumb.has-paused-player .trailer-play,.trailer-thumb.has-paused-player .trailer-kind{display:none!important}
+.trailer-thumb.has-paused-player .trailer-inline-player{position:absolute!important;inset:0!important;z-index:4!important;background:#000!important}
+.trailer-thumb.has-paused-player .trailer-inline-player iframe{display:block!important;width:100%!important;height:100%!important;border:0!important}
+#trailerStickyDock .trailer-inline-player{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;background:#000!important}
+#trailerStickyDock .trailer-inline-player iframe{display:block!important;width:100%!important;height:100%!important}
+</style>
+</head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="homeFilterButton" type="button" aria-label="Movie filters" aria-expanded="false" onclick="toggleHomeFilterTray()">☷</button><section id="homeFilterPanel" aria-label="Movie filters"><div class="cinews-interest-panel-title home-filter-head"><span>FILTERS</span><button type="button" class="cinews-interest-close" onclick="toggleHomeFilterTray()" aria-label="Close filters">✕</button></div><div class="home-filter-body"><label>Country<select id="homeFilterCountry" onchange="updateHomeFilterOptions()"></select></label><label>Genre<select id="homeFilterGenre" onchange="applyHomeFilters()"></select></label><label>Language<select id="homeFilterLanguage" onchange="applyHomeFilters()"></select></label><button class="home-filter-clear" type="button" onclick="clearHomeFilters()">Clear filters</button></div></section><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
 <div id="feed"></div>
@@ -1187,6 +1219,7 @@ function navigateMainTab(target){
   window.scrollTo(0,0);
 }
 function setNav(w){
+if(w!=="t"&&(activeTrailerIndex>=0||stickyTrailerPlayer)){activeTrailerIndex=-1;removeStickyTrailerDock();}
 var brand=document.getElementById("appHeaderBrand")||document.querySelector("header b");if(brand)brand.textContent=w==="n"?"CINEWS":(w==="t"?"CINETRAILER":"CINEREVIEWS");
 var interests=document.getElementById("headerInterests");if(interests)interests.style.display=w==="n"?"inline-flex":"none";var homeButton=document.getElementById("homeFilterButton");if(homeButton)homeButton.style.display=w==="h"?"inline-flex":"none";if(w!=="h"){homeFilterOpen=false;var hp=document.getElementById("homeFilterPanel");if(hp)hp.classList.remove("open");var ah=document.getElementById("appHeader");if(ah)ah.classList.remove("home-filter-open");}var panel=document.getElementById("cineNewsInterestPanel");if(panel&&w!=="n"){panel.classList.remove("open");panel.style.display="none";cineNewsTrayOpen=false;}
 $("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="navigateMainTab(\'s\')">'+IC.search+'Search</div><div class="'+(w==="n"?"on":"")+'" onclick="navigateMainTab(\'n\')"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Cine News</div><div class="'+(w==="h"?"on":"")+'" onclick="navigateMainTab(\'h\')">'+IC.home+'Home</div><div class="'+(w==="t"?"on":"")+'" onclick="navigateMainTab(\'t\')"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM3 8l2-5h16l-2 5M8 3l3 5M15 3l3 5"/></svg>Trailer</div><div class="'+(w==="p"?"on":"")+'" onclick="navigateMainTab(\'p\')">'+IC.user+'Profile</div>';
@@ -1475,20 +1508,94 @@ function drawTrailerFeed(){
     var providers=(m.tmdbProviders||[]).slice(0,2);
     var platform=providers.length?"OTT · "+providers.join(" / "):(m.type==="series"?"OTT PLATFORM TBA":"THEATRICAL / OTT TBA");
     var platformClass=providers.length?"ott":(m.type==="movie"?"theatre":"");
-    var video=playing?'<div class="trailer-inline-player"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(m.trailer)+'?autoplay=1&rel=0" title="Trailer for '+esc(m.t)+'" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>':'';
-    return '<article class="trailer-tile"><div class="trailer-thumb'+(playing?' is-playing':'')+'" onclick="playTrailerIndex('+index+')" style="background-image:url(&quot;'+esc(thumb)+'&quot;)">'+video+'<span class="trailer-kind">'+kind+' · '+type+'</span><span class="trailer-play">▶</span></div><div class="trailer-meta"><div class="trailer-info-row"><div class="trailer-title-block"><div class="trailer-title-view-row"><span class="trailer-view-count" id="trailer-views-'+index+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.7 7.9 8 5.8 12 5.8S19.3 7.9 22 12c-2.7 4.1-6 6.2-10 6.2S4.7 16.1 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>'+Number(stats.views||0).toLocaleString()+' <span class="views-label">views</span></span><button type="button" class="trailer-name trailer-title-link" onclick="event.stopPropagation();movieById(\''+String(m.id)+'\')">'+esc(m.t)+'</button></div><div class="trailer-reactions" id="trailer-reactions-'+index+'">'+reactionButtonsHtml(index,stats)+'</div></div><div class="trailer-platform-date"><div class="trailer-date">'+esc(trailerReleaseLabel(m))+'</div><span class="trailer-platform '+platformClass+'">'+esc(platform)+'</span></div></div></div></article>';
+    /* The active iframe is rendered in the body-level sticky dock, not inside the scrolling card. */
+    var video='';
+    return '<article class="trailer-tile" data-trailer-index="'+index+'"><div class="trailer-thumb'+(playing?' is-playing':'')+'" onclick="playTrailerIndex('+index+')" style="background-image:url(&quot;'+esc(thumb)+'&quot;)">'+video+'<span class="trailer-kind">'+kind+' · '+type+'</span><span class="trailer-play">▶</span></div><div class="trailer-meta"><div class="trailer-info-row"><div class="trailer-title-block"><div class="trailer-title-view-row"><span class="trailer-view-count" id="trailer-views-'+index+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.7 7.9 8 5.8 12 5.8S19.3 7.9 22 12c-2.7 4.1-6 6.2-10 6.2S4.7 16.1 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>'+Number(stats.views||0).toLocaleString()+' <span class="views-label">views</span></span><button type="button" class="trailer-name trailer-title-link" onclick="event.stopPropagation();movieById(\''+String(m.id)+'\')">'+esc(m.t)+'</button></div><div class="trailer-reactions" id="trailer-reactions-'+index+'">'+reactionButtonsHtml(index,stats)+'</div></div><div class="trailer-platform-date"><div class="trailer-date">'+esc(trailerReleaseLabel(m))+'</div><span class="trailer-platform '+platformClass+'">'+esc(platform)+'</span></div></div></div></article>';
   }).join("");
   $("feed").innerHTML='<div id="trailerFeed"><div class="trailer-heading"><b>Latest Trailers &amp; Teasers</b></div>'+(cards?'<div class="trailer-list">'+cards+'</div>':'<div class="trailer-empty">'+(trailerLoaded?'No trailer metadata is available in the current catalog yet.':'Loading trailer feed…')+'</div>')+'</div>';
+  if(activeTrailerIndex>=0&&trailerItems[activeTrailerIndex])mountStickyTrailer(activeTrailerIndex);
+  else removeStickyTrailerDock();
   trailerItems.forEach(function(m,index){if(!trailerCommunityCounts[trailerReactionKey(m)])refreshTrailerCounts(m,index);});
+}
+
+/* Sticky trailer playback: the iframe lives outside the scrolling feed. The feed remains scrollable. */
+var stickyTrailerPlayer=null;
+var stickyTrailerApiLoading=false;
+var stickyTrailerApiCallbacks=[];
+function removeStickyTrailerDock(){
+  if(stickyTrailerPlayer){try{stickyTrailerPlayer.destroy();}catch(e){}stickyTrailerPlayer=null;}
+  var dock=document.getElementById("trailerStickyDock");if(dock)dock.remove();
+}
+function stopStickyTrailer(){
+  activeTrailerIndex=-1;
+  removeStickyTrailerDock();
+  if(currentFeedTab==="t"&&$("feed").style.display!=="none")drawTrailerFeed();
+}
+function releaseStickyTrailerToTile(index){
+  var dock=document.getElementById("trailerStickyDock"),iframe=dock&&dock.querySelector("iframe");
+  var tile=document.querySelector('.trailer-tile[data-trailer-index="'+index+'"] .trailer-thumb');
+  if(!dock||!iframe||!tile){stopStickyTrailer();return;}
+  var inline=document.createElement("div");inline.className="trailer-inline-player";inline.appendChild(iframe);
+  tile.appendChild(inline);tile.classList.remove("is-playing");tile.classList.add("has-paused-player");
+  dock.remove();activeTrailerIndex=-1;
+  /* Keep the existing YouTube player instance alive so Play can pin it again. */
+}
+function promoteInlineTrailerToDock(index){
+  var m=trailerItems[index];if(!m)return;
+  var tile=document.querySelector('.trailer-tile[data-trailer-index="'+index+'"] .trailer-thumb');
+  var inline=tile&&tile.querySelector(".trailer-inline-player");
+  if(!inline)return;
+  var dock=document.createElement("section");dock.id="trailerStickyDock";dock.setAttribute("data-video-id",String(m.trailer));dock.setAttribute("aria-label","Playing trailer");
+  var frame=document.createElement("div");frame.className="sticky-trailer-frame";frame.appendChild(inline);
+  var title=document.createElement("div");title.className="sticky-trailer-title";title.innerHTML=esc(m.t)+' <span>· Playing</span>';
+  dock.appendChild(frame);dock.appendChild(title);document.body.appendChild(dock);
+  tile.classList.remove("has-paused-player");tile.classList.add("is-playing");activeTrailerIndex=index;
+}
+function ensureYouTubeIframeApi(callback){
+  if(window.YT&&window.YT.Player){callback();return;}
+  stickyTrailerApiCallbacks.push(callback);
+  if(stickyTrailerApiLoading)return;
+  stickyTrailerApiLoading=true;
+  var previous=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){
+    if(typeof previous==="function")try{previous();}catch(e){}
+    stickyTrailerApiLoading=false;
+    var pending=stickyTrailerApiCallbacks.splice(0);
+    pending.forEach(function(fn){try{fn();}catch(e){}});
+  };
+  var script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.async=true;
+  document.head.appendChild(script);
+}
+function mountStickyTrailer(index){
+  var m=trailerItems[index];if(!m||!m.trailer)return;
+  var existing=document.getElementById("trailerStickyDock");
+  if(existing&&existing.getAttribute("data-video-id")===String(m.trailer))return;
+  removeStickyTrailerDock();
+  var dock=document.createElement("section");dock.id="trailerStickyDock";dock.setAttribute("data-video-id",String(m.trailer));dock.setAttribute("aria-label","Playing trailer");
+  dock.innerHTML='<div class="sticky-trailer-frame"><iframe id="stickyTrailerIframe" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(m.trailer)+'?autoplay=1&amp;rel=0&amp;enablejsapi=1&amp;playsinline=1&amp;origin='+encodeURIComponent(location.origin)+'" title="Trailer for '+esc(m.t)+'" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="sticky-trailer-title">'+esc(m.t)+' <span>· Playing</span></div>';
+  document.body.appendChild(dock);
+  ensureYouTubeIframeApi(function(){
+    var iframe=document.getElementById("stickyTrailerIframe");
+    if(!iframe||!document.getElementById("trailerStickyDock")||activeTrailerIndex!==index)return;
+    try{
+      stickyTrailerPlayer=new YT.Player(iframe,{events:{onStateChange:function(event){
+        if(event.data===YT.PlayerState.ENDED){stopStickyTrailer();return;}
+        if(event.data===YT.PlayerState.PAUSED&&activeTrailerIndex===index){releaseStickyTrailerToTile(index);return;}
+        if(event.data===YT.PlayerState.PLAYING&&activeTrailerIndex!==index){promoteInlineTrailerToDock(index);}
+      }}});
+    }catch(e){}
+  });
 }
 function playTrailerIndex(index){
   if(!trailerItems[index])return;
   var y=window.scrollY||window.pageYOffset||0;
-  var starting=activeTrailerIndex!==index;
-  activeTrailerIndex=starting?index:-1;
+  if(activeTrailerIndex===index&&document.getElementById("trailerStickyDock")){
+    stopStickyTrailer();return;
+  }
+  activeTrailerIndex=index;
   drawTrailerFeed();
   window.scrollTo(0,y);
-  if(starting)recordTrailerView(index);
+  recordTrailerView(index);
 }
 
 
