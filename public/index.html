@@ -939,6 +939,24 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 .profile-my-list-open{display:flex!important;flex:1 1 auto!important;min-width:0!important;align-items:center!important;gap:13px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;text-align:left!important}
 .profile-my-list-open .profile-tile-copy{display:block!important}
 .profile-my-list-remove{flex:0 0 auto!important;padding:8px 11px!important;border:1px solid #e5e5e2!important;border-radius:10px!important;background:#f5f5f3!important;color:#444!important;font-size:11px!important}
+</style><style id="home-filter-cine-news-tray-style">
+#homeFilterPanel{position:fixed!important;top:86px!important;left:0!important;right:0!important;bottom:auto!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:calc(100dvh - 180px)!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;margin:0!important;padding:15px 14px 17px!important;background:#fff!important;border:0!important;border-top:1px solid #eee!important;border-bottom:1px solid #ddd!important;box-shadow:0 12px 24px #00000012!important;z-index:99998!important;transform:translate3d(0,-10px,0)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:transform .28s ease,opacity .22s ease,visibility .28s!important}
+#homeFilterPanel.open{transform:translate3d(0,0,0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+#homeFilterPanel .home-filter-head{height:auto!important;min-height:0!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 0 12px!important;margin:0 0 12px!important;border-bottom:1px solid #eee!important;background:#fff!important}
+#homeFilterPanel .home-filter-head span{font-size:12px!important;letter-spacing:2px!important;font-weight:900!important;color:#171717!important}
+#homeFilterPanel .home-filter-head .cinews-interest-close{width:32px!important;height:32px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f2f2f0!important;color:#222!important;font-size:16px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#homeFilterPanel .home-filter-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0!important;display:grid!important;grid-template-columns:1fr!important;gap:10px!important}
+#homeFilterPanel .home-filter-body label{margin:0!important;font-size:11px!important;letter-spacing:1.4px!important}
+#homeFilterPanel .home-filter-body select{margin-top:7px!important;min-height:42px!important;border-radius:12px!important;border:1px solid #e2e2de!important;background:#f8f8f6!important;padding:10px 12px!important}
+#homeFilterPanel .home-filter-clear{min-height:42px!important;margin:2px 0 0!important;border-radius:999px!important;background:#171717!important;color:#fff!important}
+.profile-saved-news-item{display:flex!important;align-items:center!important;gap:10px!important}
+.profile-saved-news-open{display:flex!important;flex:1 1 auto!important;min-width:0!important;align-items:center!important;gap:13px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;text-align:left!important}
+.profile-saved-news-open .profile-tile-copy{display:block!important;min-width:0!important}
+.profile-saved-news-remove{flex:0 0 auto!important;padding:8px 11px!important;border:1px solid #e5e5e2!important;border-radius:10px!important;background:#f5f5f3!important;color:#444!important;font-size:11px!important}
+.news-action-buttons .news-save{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:34px!important;padding:7px 11px!important;border:1px solid #dededb!important;border-radius:18px!important;background:#f7f7f5!important;color:#222!important;font-size:11px!important;font-weight:800!important;letter-spacing:0!important;text-transform:none!important}
+.news-action-buttons .news-save svg,.home-inline-save .save-bookmark-icon{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.news-action-buttons .news-save.is-saved{background:#171717!important;border-color:#171717!important;color:#fff!important}
+#feed .line .home-inline-save{display:inline-flex!important;align-items:center!important;gap:5px!important;font-size:10px!important;text-transform:none!important}
 </style></head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="homeFilterButton" type="button" aria-label="Movie filters" aria-expanded="false" onclick="toggleHomeFilterTray()">☷</button><section id="homeFilterPanel" aria-label="Movie filters"><div class="cinews-interest-panel-title home-filter-head"><span>FILTERS</span><button type="button" class="cinews-interest-close" onclick="toggleHomeFilterTray()" aria-label="Close filters">✕</button></div><div class="home-filter-body"><label>Country<select id="homeFilterCountry" onchange="updateHomeFilterOptions()"></select></label><label>Genre<select id="homeFilterGenre" onchange="applyHomeFilters()"></select></label><label>Language<select id="homeFilterLanguage" onchange="applyHomeFilters()"></select></label><button class="home-filter-clear" type="button" onclick="clearHomeFilters()">Clear filters</button></div></section><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
@@ -1019,27 +1037,55 @@ $("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="navigateMainTab(
 }
 
 function homeMovieSaveKey(m){return String(m.tmdbId||m.id||m.t||"");}
-function getMyList(){return load("cinereviews_my_list",[]);}
+function getMyList(){var list=load("cinereviews_my_list",[]);return Array.isArray(list)?list:[];}
+function myListItemKey(x){return String(x.key||x.id||x.title||"");}
+function findHomeMovieByKey(key){
+  return movies.find(function(m){return homeMovieSaveKey(m)===String(key)||String(m.t||"")===String(key);})||null;
+}
 function isHomeMovieSaved(m){
   var key=homeMovieSaveKey(m),list=getMyList();
-  return list.some(function(x){return String(x.id||x.key||x.title||"")===key||String(x.title||"")===String(m.t||"");});
+  return list.some(function(x){return myListItemKey(x)===key||String(x.title||"")===String(m.t||"");});
+}
+function addMovieToMyList(m){
+  if(!m)return false;
+  var list=getMyList(),key=homeMovieSaveKey(m);
+  var at=list.findIndex(function(x){return myListItemKey(x)===key||String(x.title||"")===String(m.t||"");});
+  if(at<0){
+    list.unshift({key:key,id:m.tmdbId||m.id||key,title:m.t,img:m.img||"",type:m.type==="series"?"Series":"Movie",year:m.yr||"",genres:m.g||""});
+    save("cinereviews_my_list",list);
+    return true;
+  }
+  return false;
 }
 function openMyListMovie(key){
-  var list=getMyList(),item=list.find(function(x){return String(x.id||x.title||"")===String(key);});if(!item)return;
-  var found=movies.findIndex(function(m){return String(m.tmdbId||m.id||"")===String(item.id)||String(m.t||"")===String(item.title||"");});
+  var list=getMyList(),item=list.find(function(x){return myListItemKey(x)===String(key)||String(x.title||"")===String(key);});if(!item)return;
+  var found=movies.findIndex(function(m){return homeMovieSaveKey(m)===myListItemKey(item)||String(m.t||"")===String(item.title||"");});
   if(found>=0){movie(found);return;}
-  var m={id:item.id||key,type:item.type==="Series"?"series":"movie",t:item.title||"Untitled",yr:item.year||"",img:item.img||"",g:item.genres||"",l:"",d:item.year||"",cast:[],videos:[],_full:false};
+  var m={id:item.id||item.key||key,type:item.type==="Series"?"series":"movie",t:item.title||"Untitled",yr:item.year||"",img:item.img||"",g:item.genres||"",l:"",d:item.year||"",cast:[],videos:[],_full:false};
   movies.push(m);movie(movies.length-1);
 }
-function toggleHomeMovieSave(i,button){
-  var m=movies[i];if(!m)return;
-  var list=getMyList(),key=homeMovieSaveKey(m);
-  var at=list.findIndex(function(x){return String(x.id||x.key||"")===key||String(x.title||"")===String(m.t||"");});
+function removeFromMyList(i){
+  var list=getMyList();list.splice(i,1);save("cinereviews_my_list",list);
+  renderUserProfileTab("list");
+  if($("feed").style.display!=="none")home(true);
+}
+function toggleHomeMovieSaveByKey(key,button){
+  var m=findHomeMovieByKey(key);if(!m)return;
+  var list=getMyList(),itemKey=homeMovieSaveKey(m);
+  var at=list.findIndex(function(x){return myListItemKey(x)===itemKey||String(x.title||"")===String(m.t||"");});
   if(at>=0)list.splice(at,1);
-  else list.unshift({title:m.t,img:m.img||"",type:m.type==="series"?"Series":"Movie",id:m.tmdbId||m.id||"",year:m.yr||"",genres:m.g||""});
+  else list.unshift({key:itemKey,id:m.tmdbId||m.id||itemKey,title:m.t,img:m.img||"",type:m.type==="series"?"Series":"Movie",year:m.yr||"",genres:m.g||""});
   save("cinereviews_my_list",list);
-  if(button){var active=isHomeMovieSaved(m);button.textContent=active?"✓ My List":"＋ My List";button.classList.toggle("is-saved",active);button.setAttribute("aria-label",active?"Remove from My List":"Add to My List");}
+  if(button){
+    var active=isHomeMovieSaved(m);
+    button.textContent=active?"✓ My List":"＋ My List";
+    button.classList.toggle("is-saved",active);
+    button.setAttribute("aria-label",active?"Remove from My List":"Add to My List");
+  }
   if(userProfileTab==="list"&&$("userProfilePanel"))renderUserProfileTab("list");
+}
+function toggleHomeMovieSave(i,button){
+  var m=movies[i];if(m)toggleHomeMovieSaveByKey(homeMovieSaveKey(m),button);
 }
 function lineHtml(i){
 var r=rlist(i),left;
@@ -1049,7 +1095,7 @@ left='<div class="pick"><span class="muted" style="margin-right:5px">Your rating
 }else{
 left='<button class="act" onclick="startPick('+i+')">'+IC.star+(r.length?avgNum(i).toFixed(1)+' · '+short(r.length):'Rate')+'</button>';
 }
-return left+(picking===i?'':'<button class="act" onclick="movie('+i+')">'+IC.comment+short(commentCount(i))+'</button><div class="sp"></div><button class="act" onclick="share('+i+')">'+IC.share+'</button><button type="button" class="act home-inline-save'+(isHomeMovieSaved(movies[i])?' on':'')+'" aria-label="'+(isHomeMovieSaved(movies[i])?'Remove from My List':'Add to My List')+'" onclick="toggleHomeMovieSave('+i+',this)">'+(isHomeMovieSaved(movies[i])?'✓ My List':'＋ My List')+'</button>');
+return left+(picking===i?'':'<button class="act" onclick="movie('+i+')">'+IC.comment+short(commentCount(i))+'</button><div class="sp"></div><button class="act" onclick="share('+i+')">'+IC.share+'</button><button type="button" class="act home-inline-save'+(isHomeMovieSaved(movies[i])?' on':'')+'" data-movie-key="'+encodeURIComponent(homeMovieSaveKey(movies[i]))+'" aria-label="'+(isHomeMovieSaved(movies[i])?'Remove from My List':'Add to My List')+'" onclick="toggleHomeMovieSaveByKey(decodeURIComponent(this.dataset.movieKey),this)">' + '<svg class="save-bookmark-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg><span>'+(isHomeMovieSaved(movies[i])?'Saved':'Save')+'</span></button>');
 }
 function refreshLine(i){var e=$("line"+i);if(e)e.innerHTML=lineHtml(i);}
 function startPick(i){
@@ -1294,6 +1340,12 @@ function copyNewsLink(url){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){alert("News link copied. You can share it outside CineReviews.");}).catch(function(){prompt("Copy this news link:",url);});}
   else{prompt("Copy this news link:",url);}
 }
+function removeSavedNews(url){
+  savedCineNews=savedCineNews.filter(function(x){return String(x.url||"")!==String(url||"");});
+  save("cinereviews_saved_news",savedCineNews);
+  renderUserProfileTab("saved");
+  if(typeof cineNewsArticles!=="undefined")drawCineNews();
+}
 function toggleSaveNews(i){var a=cineNewsArticles[i];if(!a)return;var at=savedCineNews.findIndex(function(x){return x.url===a.url;});if(at>=0)savedCineNews.splice(at,1);else savedCineNews.unshift({title:a.title,url:a.url,source:a.source,publishedAt:a.publishedAt,image:a.image,summary:a.summary,category:a.category});save("cinereviews_saved_news",savedCineNews);drawCineNews();}
 
 var cineNewsCategories=["All","Entertainment","Bollywood","Hollywood","Tamil Cinema","Telugu Cinema","Malayalam Cinema","Finance","Business","Politics","Sports","Technology","Science","Lifestyle","World News"];
@@ -1404,7 +1456,7 @@ function drawCineNews(){
   var box=$("cineNewsFeed");if(!box)return;
   var visible=cineNewsArticles.map(function(a,i){return {a:a,i:i};}).filter(function(x){return cineNewsSelected.indexOf("All")>=0||cineNewsSelected.indexOf(x.a.category)>=0||cineNewsSelected.indexOf("Entertainment")>=0&&/Bollywood|Hollywood|Cinema|Entertainment/i.test(x.a.category||"");});
   if(!visible.length){box.innerHTML='<div class="news-empty">No stories match these interests right now. Try another category or select All.</div>';return;}
-  box.innerHTML=visible.map(function(item){var a=item.a,i=item.i;var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var logo=publisherLogoUrl(a);var publisher='<button type="button" class="news-publisher-heading" data-publisher="'+esc(a.source||"Publisher")+'" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(this.dataset.publisher)">'+'<span class="news-publisher-identity">'+(logo?'<img class="news-publisher-logo" src="'+logo+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span>'+esc(a.source||'Publisher')+'</span></span></button>'  ;var image='<div class="news-card-heading">'+publisher+'<span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+'<div class="news-photo-fallback"><span>'+esc(a.source||"CINEWS")+'</span></div>'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button class="news-save" onclick="event.stopPropagation();toggleSaveNews('+i+')">'+(isNewsSaved(a)?'✓ My List':'＋ My List')+'</button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div></div></div></article>';}).join('');
+  box.innerHTML=visible.map(function(item){var a=item.a,i=item.i;var published=a.publishedAt?new Date(a.publishedAt):null;var date=published&&!isNaN(published.getTime())?published.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})+' · '+published.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):'Time unavailable';var logo=publisherLogoUrl(a);var publisher='<button type="button" class="news-publisher-heading" data-publisher="'+esc(a.source||"Publisher")+'" onclick="event.preventDefault();event.stopPropagation();openPublisherProfile(this.dataset.publisher)">'+'<span class="news-publisher-identity">'+(logo?'<img class="news-publisher-logo" src="'+logo+'" alt="" onerror="this.style.display=\'none\'">':'')+'<span>'+esc(a.source||'Publisher')+'</span></span></button>'  ;var image='<div class="news-card-heading">'+publisher+'<span class="news-heading-date">'+esc(date)+'</span></div><div class="news-image">'+'<div class="news-photo-fallback"><span>'+esc(a.source||"CINEWS")+'</span></div>'+(a.image?'<img class="news-photo" src="'+esc(a.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':'')+'<div class="news-image-shade"></div><strong class="news-image-title">'+esc(a.title)+'</strong></div>';return '<article class="news-card" onclick="openNewsArticle('+i+')">'+image+'<div class="news-copy"><div class="news-source"><a href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">Read original article ↗</a></div><div class="news-actions"><div class="news-action-buttons"><button type="button" class="news-save'+(isNewsSaved(a)?' is-saved':'')+'" aria-label="'+(isNewsSaved(a)?'Remove from Saved News':'Save news')+'" onclick="event.stopPropagation();toggleSaveNews('+i+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg><span>'+(isNewsSaved(a)?'Saved':'Save')+'</span></button><button class="news-share" aria-label="Share news" onclick="event.stopPropagation();shareNews('+i+')">↗ Share</button></div></div></div></article>';}).join('');
 }
 
 var castProfileCache={};
@@ -1744,7 +1796,7 @@ function renderUserProfileTab(which){
   tabs.forEach(function(b){b.classList.toggle("active",b.textContent.toLowerCase().indexOf(which==="saved"?"saved":which==="list"?"my list":"reviews")>=0);});
   var html="";
   if(which==="saved"){
-    html=savedCineNews.length?savedCineNews.map(function(a){return '<button type="button" class="profile-tile profile-saved-click" data-saved-url="'+esc(a.url||"")+'" onclick="openSavedNews(this.dataset.savedUrl)">'+(a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy">':'')+'<span class="profile-tile-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.source||"Cine News")+'</small><strong>Read story ↗</strong></span></button>';}).join(""):'<div class="profile-empty"><span>▤</span><b>Your saved stories will appear here</b><small>Save articles from Cine News to read them later.</small></div>';
+    html=savedCineNews.length?savedCineNews.map(function(a){return '<div class="profile-tile profile-saved-news-item"><button type="button" class="profile-saved-news-open" data-saved-url="'+esc(a.url||"")+'" onclick="openSavedNews(this.dataset.savedUrl)">'+(a.image?'<img src="'+esc(a.image)+'" alt="" loading="lazy">':'')+'<span class="profile-tile-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.source||"Cine News")+'</small><strong>Read story ↗</strong></span></button><button type="button" class="profile-saved-news-remove" onclick="removeSavedNews('+JSON.stringify(String(a.url||""))+')">Remove</button></div>';}).join(""):'<div class="profile-empty"><span>▤</span><b>Your saved stories will appear here</b><small>Save articles from Cine News to read them later.</small></div>';
   }else if(which==="list"){
     var list=load("cinereviews_my_list",[]);
     html=list.length?list.map(function(m,i){return '<div class="profile-tile profile-my-list-item"><button type="button" class="profile-my-list-open" onclick="openMyListMovie('+JSON.stringify(String(m.id||m.title||""))+')">'+(m.img?'<img src="'+esc(m.img)+'" alt="" loading="lazy">':'')+'<span class="profile-tile-copy"><b>'+esc(m.title)+'</b><small>'+esc(m.type||"Movie")+(m.year?" · "+esc(m.year):"")+'</small></span></button><button class="profile-my-list-remove" onclick="removeFromMyList('+i+')">Remove</button></div>';}).join(""):'<div class="profile-empty"><span>＋</span><b>Your watchlist is empty</b><small>Add movies or series from Home to see them here.</small></div>';
@@ -1786,11 +1838,10 @@ function saveUserProfile(){
 
 function addToMyList(i){
   var m=movies[i];if(!m)return;
-  var list=load("cinereviews_my_list",[]);
-  if(!list.some(function(x){return x.title===m.t;})){list.unshift({title:m.t,img:m.img||"",type:"Movie",id:m.tmdbId||m.id||""});save("cinereviews_my_list",list);}
-  alert("Added to My List");
+  var added=addMovieToMyList(m);
+  if($("userProfilePanel")&&userProfileTab==="list")renderUserProfileTab("list");
+  alert(added?"Added to My List":"Already in My List");
 }
-function removeFromMyList(i){var list=load("cinereviews_my_list",[]);list.splice(i,1);save("cinereviews_my_list",list);renderUserProfileTab("list");}
 
 function logout(){me=null;save("v15me",me);home();}
 function info(n){
