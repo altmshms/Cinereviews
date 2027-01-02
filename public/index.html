@@ -957,6 +957,72 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 .news-action-buttons .news-save svg,.home-inline-save .save-bookmark-icon{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 .news-action-buttons .news-save.is-saved{background:#171717!important;border-color:#171717!important;color:#fff!important}
 #feed .line .home-inline-save{display:inline-flex!important;align-items:center!important;gap:5px!important;font-size:10px!important;text-transform:none!important}
+</style><style id="home-filter-cine-news-drawer-match">
+/* Match Home filters to the Cine News Interests drawer: same right-side panel,
+   fixed dimensions, sticky title row, rounded lower-left corner and scroll behavior. */
+#homeFilterPanel{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top,0px) + 72px)!important;
+  right:0!important;left:auto!important;
+  width:62vw!important;max-width:430px!important;min-width:0!important;
+  height:min(48vh,520px)!important;max-height:48vh!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+  display:none!important;flex-direction:column!important;
+  margin:0!important;padding:0 0 12px!important;
+  background:#fff!important;border:1px solid #e7e7e4!important;
+  border-right:0!important;border-radius:0 0 0 18px!important;
+  box-shadow:-12px 14px 34px #00000018!important;
+  z-index:950!important;
+  transform:none!important;opacity:1!important;visibility:visible!important;
+  transition:none!important;
+}
+#homeFilterPanel.open{display:flex!important;flex-direction:column!important}
+#homeFilterPanel .home-filter-head{
+  position:sticky!important;top:0!important;z-index:12!important;
+  flex:0 0 54px!important;height:54px!important;min-height:54px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  padding:0 15px!important;margin:0!important;
+  background:#fff!important;border-bottom:1px solid #ededeb!important;
+}
+#homeFilterPanel .home-filter-head span{
+  color:#171717!important;font-size:12px!important;letter-spacing:2px!important;
+  font-weight:900!important;
+}
+#homeFilterPanel .home-filter-head .cinews-interest-close{
+  width:32px!important;height:32px!important;min-width:32px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:#f2f2f0!important;color:#222!important;font-size:16px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+}
+#homeFilterPanel .home-filter-body{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:stretch!important;gap:12px!important;
+  min-height:0!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
+  padding:12px 12px 16px!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#homeFilterPanel .home-filter-body label{
+  display:block!important;flex:0 0 auto!important;margin:0!important;
+  color:#777!important;font-size:11px!important;font-weight:800!important;
+  letter-spacing:1.2px!important;
+}
+#homeFilterPanel .home-filter-body select{
+  display:block!important;width:100%!important;min-height:42px!important;
+  margin-top:7px!important;padding:10px 12px!important;box-sizing:border-box!important;
+  border:1px solid #e2e2de!important;border-radius:14px!important;
+  background:#f8f8f6!important;color:#333!important;font-size:12px!important;
+  font-weight:750!important;
+}
+#homeFilterPanel .home-filter-clear{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:100%!important;min-height:42px!important;
+  margin:2px 0 0!important;padding:10px 14px!important;
+  border:1px solid #e2e2de!important;border-radius:14px!important;
+  background:#171717!important;color:#fff!important;font-size:12px!important;font-weight:800!important;
+}
+@media(max-width:430px){
+  #homeFilterPanel{width:62vw!important;max-width:430px!important}
+}
 </style></head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="homeFilterButton" type="button" aria-label="Movie filters" aria-expanded="false" onclick="toggleHomeFilterTray()">☷</button><section id="homeFilterPanel" aria-label="Movie filters"><div class="cinews-interest-panel-title home-filter-head"><span>FILTERS</span><button type="button" class="cinews-interest-close" onclick="toggleHomeFilterTray()" aria-label="Close filters">✕</button></div><div class="home-filter-body"><label>Country<select id="homeFilterCountry" onchange="updateHomeFilterOptions()"></select></label><label>Genre<select id="homeFilterGenre" onchange="applyHomeFilters()"></select></label><label>Language<select id="homeFilterLanguage" onchange="applyHomeFilters()"></select></label><button class="home-filter-clear" type="button" onclick="clearHomeFilters()">Clear filters</button></div></section><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
