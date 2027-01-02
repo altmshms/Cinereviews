@@ -1023,6 +1023,96 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 @media(max-width:430px){
   #homeFilterPanel{width:62vw!important;max-width:430px!important}
 }
+</style><style id="home-filter-identical-cine-news-drawer-v2">
+/* Keep the app masthead on one aligned row and move it exactly like Cine News. */
+#appHeader.home-filter-open{
+  position:sticky!important;top:0!important;z-index:7000!important;overflow:visible!important;
+}
+#appHeader #appHeaderBrand{
+  transition:transform .36s cubic-bezier(.22,.75,.25,1),opacity .3s ease!important;
+  will-change:transform!important;
+}
+#appHeader.home-filter-open #appHeaderBrand{
+  visibility:visible!important;opacity:1!important;
+  transform:translateX(calc(-1 * min(70vw,320px)))!important;
+}
+#appHeader.home-filter-open #homeFilterButton{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+#homeFilterPanel,#homeFilterPanel.open{
+  position:fixed!important;inset:0 0 0 auto!important;
+  width:min(70vw,320px)!important;max-width:320px!important;
+  height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;
+  display:flex!important;flex-direction:column!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;background:#fff!important;
+  border:1px solid #e7e7e7!important;border-right:0!important;border-radius:0!important;
+  box-shadow:none!important;z-index:99999!important;
+  transform:translate3d(102%,0,0)!important;opacity:0!important;
+  visibility:hidden!important;pointer-events:none!important;
+  transition:transform .36s cubic-bezier(.22,.75,.25,1),opacity .28s ease,visibility .36s!important;
+  will-change:transform!important;
+}
+#homeFilterPanel.open{
+  transform:translate3d(0,0,0)!important;opacity:1!important;
+  visibility:visible!important;pointer-events:auto!important;
+}
+#homeFilterPanel .home-filter-head{
+  position:sticky!important;top:0!important;z-index:5!important;
+  flex:0 0 62px!important;height:62px!important;min-height:62px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  margin:0!important;padding:0 12px!important;background:#fff!important;
+  border-bottom:1px solid #ededed!important;box-sizing:border-box!important;
+}
+#homeFilterPanel .home-filter-head span{
+  color:#171717!important;font-size:18px!important;line-height:1!important;
+  font-weight:900!important;letter-spacing:3px!important;
+}
+#homeFilterPanel .home-filter-head .cinews-interest-close{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:34px!important;height:34px!important;min-width:34px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
+  background:#f3f3f1!important;color:#171717!important;box-shadow:none!important;
+  font-size:17px!important;line-height:1!important;
+}
+#homeFilterPanel .home-filter-body{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  align-items:stretch!important;gap:9px!important;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  padding:10px 10px 28px!important;margin:0!important;box-sizing:border-box!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+}
+#homeFilterPanel .home-filter-body label{
+  display:block!important;flex:0 0 auto!important;width:100%!important;
+  margin:0!important;padding:2px 1px!important;color:#777!important;
+  font-size:12px!important;line-height:1.3!important;font-weight:800!important;
+  letter-spacing:1.5px!important;
+}
+#homeFilterPanel .home-filter-body select{
+  display:block!important;width:100%!important;min-height:44px!important;height:auto!important;
+  margin:8px 0 0!important;padding:10px 11px!important;box-sizing:border-box!important;
+  border:1px solid #e2e2de!important;border-radius:14px!important;
+  background:#f8f8f6!important;color:#333!important;font-size:13px!important;
+  font-weight:750!important;white-space:normal!important;
+}
+#homeFilterPanel .home-filter-clear{
+  display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:44px!important;
+  align-items:center!important;justify-content:center!important;margin:0!important;padding:10px 11px!important;
+  box-sizing:border-box!important;border:1px solid #e2e2de!important;border-radius:14px!important;
+  background:#171717!important;color:#fff!important;font-size:12px!important;
+  font-weight:900!important;letter-spacing:1.5px!important;text-transform:uppercase!important;
+}
+@media(max-width:390px){
+  body > #homeFilterPanel,body > #homeFilterPanel.open{width:72vw!important;max-width:285px!important}
+  #appHeader.home-filter-open #appHeaderBrand{transform:translateX(-72vw)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body > #homeFilterPanel,body > #homeFilterPanel.open,#appHeader #appHeaderBrand{transition-duration:.01ms!important}
+}
 </style></head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="homeFilterButton" type="button" aria-label="Movie filters" aria-expanded="false" onclick="toggleHomeFilterTray()">☷</button><section id="homeFilterPanel" aria-label="Movie filters"><div class="cinews-interest-panel-title home-filter-head"><span>FILTERS</span><button type="button" class="cinews-interest-close" onclick="toggleHomeFilterTray()" aria-label="Close filters">✕</button></div><div class="home-filter-body"><label>Country<select id="homeFilterCountry" onchange="updateHomeFilterOptions()"></select></label><label>Genre<select id="homeFilterGenre" onchange="applyHomeFilters()"></select></label><label>Language<select id="homeFilterLanguage" onchange="applyHomeFilters()"></select></label><button class="home-filter-clear" type="button" onclick="clearHomeFilters()">Clear filters</button></div></section><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
@@ -1188,7 +1278,24 @@ function renderHomeFilterOptions(){fillHomeFilterSelect("homeFilterCountry",home
 function updateHomeFilterOptions(){homeFilterState.country=$("homeFilterCountry").value;homeFilterState.language="All languages";renderHomeFilterOptions();applyHomeFilters();}
 function applyHomeFilters(){var g=$("homeFilterGenre"),l=$("homeFilterLanguage");if(g)homeFilterState.genre=g.value;if(l)homeFilterState.language=l.value;home(true);}
 function clearHomeFilters(){homeFilterState={country:"All countries",genre:"All genres",language:"All languages"};renderHomeFilterOptions();home(true);}
-function toggleHomeFilterTray(){var panel=$("homeFilterPanel"),header=$("appHeader"),button=$("homeFilterButton"),brand=$("appHeaderBrand");if(!panel)return;homeFilterOpen=!homeFilterOpen;if(panel.parentNode!==document.body)document.body.appendChild(panel);if(homeFilterOpen){renderHomeFilterOptions();panel.classList.add("open");header.classList.add("home-filter-open");}else{panel.classList.remove("open");header.classList.remove("home-filter-open");}if(button)button.setAttribute("aria-expanded",homeFilterOpen?"true":"false");}
+function toggleHomeFilterTray(){
+  var panel=$("homeFilterPanel"),header=$("appHeader"),button=$("homeFilterButton");
+  if(!panel)return;
+  /* Use the same body portal and scroll lock as the Cine News Interests drawer. */
+  if(panel.parentNode!==document.body)document.body.appendChild(panel);
+  homeFilterOpen=!homeFilterOpen;
+  if(homeFilterOpen){
+    renderHomeFilterOptions();
+    lockCinewsBackground();
+    panel.classList.add("open");
+    if(header)header.classList.add("home-filter-open");
+  }else{
+    panel.classList.remove("open");
+    if(header)header.classList.remove("home-filter-open");
+    unlockCinewsBackground();
+  }
+  if(button)button.setAttribute("aria-expanded",homeFilterOpen?"true":"false");
+}
 function filterHomeItems(items){return items.filter(function(m){var country=homeFilterState.country,genre=homeFilterState.genre,lang=homeFilterState.language;if(genre!=="All genres"&&String(m.g||"").toLowerCase().indexOf(genre.toLowerCase())<0)return false;if(lang!=="All languages"&&String(m.l||m.language||"").toLowerCase().indexOf(lang.toLowerCase())<0)return false;if(country!=="All countries"){var c=String(m.country||m.origin_country||m.production_country||"");var allowed=homeLanguageByCountry[country]||[];if(c&&c.toLowerCase()!==country.toLowerCase()&&c.toLowerCase()!==country.slice(0,2).toLowerCase())return false;if(!c&&allowed.length&&lang==="All languages"&&!allowed.some(function(x){return String(m.l||"").toLowerCase()===x.toLowerCase();}))return false;}return true;});}
 function home(fromBack){var hi=$("headerInterests"),hb=$("appHeaderBrand");if(hi)hi.style.display="none";if(hb)hb.textContent="CINEREVIEWS";
 if(!fromBack){rememberFeedScroll();currentFeedTab="h";persistFeedState();}
