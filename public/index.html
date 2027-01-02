@@ -1403,7 +1403,7 @@ function toggleActorFollow(){
 }
 function toggleActorFollowById(id,name,button){
   var next=!actorIsFollowed(id);save(actorFollowKey(id),next);save("cine_actor_name_"+id,name||"Cast member");
-  if(button){button.textContent=next?"SUBSCRIBED ✓":"＋ SUBSCRIBE";button.classList.toggle("following",next);}
+  if(button){button.textContent=next?"Subscribed ✓":"＋ Subscribe";button.classList.toggle("following",next);}
   var count=document.querySelector(".user-profile-subscribed-link span");if(count)count.textContent=String(userFollowingTotalCount());
 }
 var publisherProfileState={name:"",tab:"feed",indices:[]};
@@ -1412,7 +1412,7 @@ function publisherIsFollowed(name){return !!load(publisherFollowKey(name),false)
 function togglePublisherFollow(){var name=publisherProfileState.name,key=publisherFollowKey(name),next=!publisherIsFollowed(name);save(key,next);var btn=$("publisherFollowButton"),count=$("publisherFollowCount");if(btn){btn.textContent=next?"✓ Subscribed":"+ Subscribe";btn.classList.toggle("following",next);}if(count)count.textContent=String(load("cinews_follow_count_"+key,0)+(next?1:0));}
 function togglePublisherFollowByName(name,button){
   var key=publisherFollowKey(name),next=!publisherIsFollowed(name);save(key,next);
-  if(button){button.textContent=next?"SUBSCRIBED ✓":"＋ SUBSCRIBE";button.classList.toggle("following",next);}
+  if(button){button.textContent=next?"Subscribed ✓":"＋ Subscribe";button.classList.toggle("following",next);}
   var count=document.querySelector(".user-profile-subscribed-link span");if(count)count.textContent=String(userFollowingTotalCount());
 }
 function closePublisherProfile(){var layer=$("newsReader");if(layer){layer.classList.remove("open");layer.innerHTML="";}setCineNewsSubpageMode(false);}
@@ -1552,7 +1552,7 @@ function menu(){
     '<button onclick="info(0);closeProfileDrawer()">Privacy Policy</button><button onclick="info(1);closeProfileDrawer()">Terms & Conditions</button><button onclick="info(2);closeProfileDrawer()">Data Safety</button></aside></div>';
   var body='<div class="user-profile-topbar"><button type="button" class="user-profile-back" onclick="home()" aria-label="Back">←</button><span>'+esc(displayName)+'</span><button type="button" onclick="openProfileDrawer()" aria-label="Open profile settings">☰</button></div>'+
     '<div class="user-profile-hero"><div class="user-profile-avatar">'+avatar+'</div><h1>'+esc(displayName)+'</h1><div class="user-profile-location">'+esc(me&&me.profession?me.profession:"Member")+(me&&me.city?" · "+me.city:"")+(me&&me.country?", "+me.country:"")+'</div>'+
-    '<button type="button" class="user-profile-followline user-profile-subscribed-link" onclick="openUserFollows()" aria-label="View subscribed publishers and actors"><span>'+following+'</span> subscribed</button></div>'+
+    '<button type="button" class="user-profile-followline user-profile-subscribed-link" onclick="openUserFollows()" aria-label="View subscribed publishers and actors"><span>'+following+'</span> Subscribed</button></div>'+
     '<div class="profile-tabs">'+
     '<button class="'+(userProfileTab==="saved"?"active":"")+'" onclick="renderUserProfileTab(\'saved\')">SAVED NEWS</button>'+
     '<button class="'+(userProfileTab==="list"?"active":"")+'" onclick="renderUserProfileTab(\'list\')">MY LIST</button>'+
@@ -2564,6 +2564,7 @@ body > #cineNewsInterestPanel .cinews-interest-panel-title{
 }
 .user-profile-page button.user-profile-subscribed-link:active{opacity:.65!important}
 .user-profile-page button.user-profile-subscribed-link span{font:inherit!important;color:inherit!important}
+.user-profile-page button.user-profile-subscribed-link{text-transform:none!important;letter-spacing:normal!important}
 </style>
 
 <style id="personality-follow-actions-v19">
