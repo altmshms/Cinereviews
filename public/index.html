@@ -1581,8 +1581,18 @@ function switchUserFollows(tab){
 function renderUserFollows(names){
   var host=$("userFollowsList");if(!host)return;
   if(userFollowsTab==="people"){
-    var people=Object.keys(localStorage).filter(function(k){return k.indexOf("cine_actor_follow_")===0&&load(k,false);}).map(function(k){var id=k.slice("cine_actor_follow_".length),name=load("cine_actor_name_"+id,"Cast member");return {id:id,name:name};});
-    host.innerHTML=people.length?people.map(function(x){return '<div class="user-follow-row"><button type="button" class="user-follow-open" onclick="closeNewsArticle();openCastProfile('+JSON.stringify(x.id)+','+JSON.stringify(x.name)+')"><span class="user-follow-avatar">'+esc(x.name.charAt(0).toUpperCase())+'</span><span class="user-follow-copy"><b>'+esc(x.name)+'</b><small>Actor / Creator</small></span></button><button type="button" class="user-follow-toggle following" onclick="toggleActorFollowById('+JSON.stringify(x.id)+','+JSON.stringify(x.name)+',this)">SUBSCRIBED ✓</button></div>';}).join(""):'<div class="profile-empty"><b>No actor or creator subscriptions yet</b><small>Subscribe from an actor or celebrity profile to see them here.</small></div>';
+    var people=Object.keys(localStorage).filter(function(k){return k.indexOf("cine_actor_follow_")===0&&load(k,false);}).map(function(k){var id=k.slice("cine_actor_follow_".length),name=load("cine_actor_name_"+id,"");return {id:id,name:name};});
+    host.innerHTML=people.length?people.map(function(x){return '<div class="user-follow-row" data-person-row="'+esc(x.id)+'"><button type="button" class="user-follow-open" onclick="closeNewsArticle();openCastProfile('+JSON.stringify(x.id)+','+JSON.stringify(x.name||"Cast member")+')"><span class="user-follow-avatar" data-person-avatar="'+esc(x.id)+'">'+esc((x.name||"?").charAt(0).toUpperCase())+'</span><span class="user-follow-copy"><b data-person-name="'+esc(x.id)+'">'+esc(x.name||"Loading profile…")+'</b><small data-person-role="'+esc(x.id)+'">Personality</small></span></button><button type="button" class="user-follow-toggle following" onclick="toggleActorFollowById('+JSON.stringify(x.id)+','+JSON.stringify(x.name||"" )+',this)">Subscribed ✓</button></div>';}).join(""):'<div class="profile-empty"><b>No personality subscriptions yet</b><small>Subscribe to an actor or personality from their profile to see them here.</small></div>';
+    people.forEach(function(x){
+      fetch("/api/person?id="+encodeURIComponent(x.id)).then(function(r){if(!r.ok)throw new Error("Profile unavailable");return r.json();}).then(function(data){
+        var d=data.person||{},row=host.querySelector('[data-person-row="'+CSS.escape(String(x.id))+'"]');if(!row)return;
+        var fullName=d.name||x.name||"Cast member",nameEl=row.querySelector("[data-person-name]");
+        if(nameEl){nameEl.textContent=fullName;nameEl.closest("button").setAttribute("onclick","closeNewsArticle();openCastProfile("+JSON.stringify(x.id)+","+JSON.stringify(fullName)+")");}
+        var roleEl=row.querySelector("[data-person-role]");if(roleEl)roleEl.textContent=d.known_for_department||"Personality";
+        var follow=row.querySelector(".user-follow-toggle");if(follow)follow.setAttribute("onclick","toggleActorFollowById("+JSON.stringify(x.id)+","+JSON.stringify(fullName)+",this)");
+        if(d.profile_path){var avatar=row.querySelector("[data-person-avatar]");if(avatar){var img=document.createElement("img");img.className="user-follow-avatar-img";img.src="https://image.tmdb.org/t/p/w185"+d.profile_path;img.alt=fullName+" profile photo";img.loading="lazy";img.onerror=function(){this.style.display="none";};avatar.replaceWith(img);}}
+      }).catch(function(){var roleEl=host.querySelector('[data-person-role="'+CSS.escape(String(x.id))+'"]');if(roleEl)roleEl.textContent="Personality";});
+    });
     return;
   }
   host.innerHTML=names.length?names.map(function(n){var item=CINEWS_PUBLISHERS.find(function(x){return x[0]===n;})||[n,""];var logo=item[1]?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(item[1])+'&sz=128':'';return '<div class="user-follow-row"><button type="button" class="user-follow-open" onclick="closeNewsArticle();openPublisherProfile('+JSON.stringify(n)+')">'+(logo?'<img class="user-follow-logo" src="'+logo+'" alt="'+esc(n)+' logo" onerror="this.style.display=\'none\'">':'<span class="user-follow-avatar">'+esc(n.charAt(0))+'</span>')+'<span class="user-follow-copy"><b>'+esc(n)+'</b><small>News publisher</small></span></button><button type="button" class="user-follow-toggle following" onclick="togglePublisherFollowByName('+JSON.stringify(n)+',this)">SUBSCRIBED ✓</button></div>';}).join(""):'<div class="profile-empty"><b>No publisher subscriptions yet</b><small>Subscribe to a publisher from its profile to see it here.</small></div>';
@@ -2088,7 +2098,15 @@ body:has(#newsReader.open) #nav{
 #homeFilterPanel .home-filter-head button{flex:0 0 38px!important;width:38px!important;height:38px!important}
 @media(prefers-reduced-motion:reduce){#appHeader.home-filter-open #appHeaderBrand{transition-duration:.01ms!important}}
 </style>
-\n</body>
+\n<style id="personality-follow-photo-role-fix">
+#newsReader .user-follow-open{min-width:0!important;flex:1 1 auto!important;display:flex!important;align-items:center!important;gap:14px!important;text-align:left!important;background:transparent!important;border:0!important;padding:0!important;color:inherit!important}
+#newsReader .user-follow-avatar-img{display:block!important;flex:0 0 56px!important;width:56px!important;height:56px!important;object-fit:cover!important;border-radius:50%!important;background:#f1f1ef!important}
+#newsReader .user-follow-copy{min-width:0!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+#newsReader .user-follow-copy>b{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+#newsReader .user-follow-copy>small{text-transform:none!important;letter-spacing:.02em!important}
+#newsReader .user-follow-toggle{flex:0 0 auto!important;white-space:nowrap!important;text-transform:none!important}
+</style>
+</body>
 </html>
 <style id="cinews-drawer-real-final-fix">
 #appHeader{position:sticky!important;top:0!important;z-index:3000!important;overflow:visible!important}
