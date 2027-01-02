@@ -868,7 +868,45 @@ html.cinews-scroll-locked,body.cinews-scroll-locked{overflow:hidden!important;ov
 .user-follows-sticky>span{grid-column:3!important;width:78px!important;display:block!important}
 </style>
 
-</head>
+<style id="home-feed-refinements">
+
+/* Home feed refinements: tighter Trending-to-Reviews rhythm and Cine News-style filter tray */
+#feed .tr + .sec{margin-top:10px!important}
+#feed .tr{padding-bottom:4px!important}
+#feed .sec + .post{margin-top:10px!important}
+#feed .home-save{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:27px!important;margin:0 0 7px auto!important;padding:5px 10px!important;
+  border:1px solid #d7d7d4!important;border-radius:18px!important;
+  background:#f5f5f2!important;color:#222!important;font-size:10px!important;
+  font-weight:800!important;letter-spacing:.1px!important;text-transform:none!important;
+  line-height:1!important;white-space:nowrap!important;cursor:pointer!important;
+}
+#feed .home-save.is-saved{background:#171717!important;border-color:#171717!important;color:#fff!important}
+#feed .top .r{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important}
+#feed .top .r small{margin-top:1px!important}
+#feed .home-filter-head{
+  height:auto!important;min-height:0!important;flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;padding:8px 15px 14px!important;
+  border-bottom:1px solid #e7e7e7!important;background:#fff!important;
+}
+#feed .home-filter-head b{
+  font-size:13px!important;letter-spacing:2px!important;font-weight:900!important;
+}
+#homeFilterPanel .home-filter-head{
+  height:auto!important;min-height:0!important;flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;padding:8px 15px 14px!important;
+  border-bottom:1px solid #e7e7e7!important;background:#fff!important;
+}
+#homeFilterPanel .home-filter-head b{font-size:13px!important;letter-spacing:2px!important;font-weight:900!important}
+#homeFilterPanel .home-filter-head button{
+  width:32px!important;height:32px!important;border:1px solid #e6e6e2!important;
+  border-radius:50%!important;background:#f7f7f4!important;color:#171717!important;
+  font-size:17px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+}
+</style>\n</head>
 <body>
 <header id="appHeader"><b id="appHeaderBrand" onclick="refreshCurrentFeed()" style="cursor:pointer">CINEREVIEWS</b><button id="homeFilterButton" type="button" aria-label="Movie filters" aria-expanded="false" onclick="toggleHomeFilterTray()">☷</button><section id="homeFilterPanel" aria-label="Movie filters"><div class="home-filter-head"><b>FILTERS</b><button type="button" onclick="toggleHomeFilterTray()" aria-label="Close filters">✕</button></div><div class="home-filter-body"><label>Country<select id="homeFilterCountry" onchange="updateHomeFilterOptions()"></select></label><label>Genre<select id="homeFilterGenre" onchange="applyHomeFilters()"></select></label><label>Language<select id="homeFilterLanguage" onchange="applyHomeFilters()"></select></label><button class="home-filter-clear" type="button" onclick="clearHomeFilters()">Clear filters</button></div></section><button id="headerInterests" class="header-interests" type="button" aria-label="Choose interests" aria-expanded="false" onclick="toggleCineNewsTray()"><span class="hamburger-lines"><i></i><i></i><i></i></span></button><section id="cineNewsInterestPanel" class="cinews-interest-panel" aria-label="News interests"><div class="cinews-interest-panel-title"><span>INTERESTS</span><button type="button" class="cinews-interest-close" onclick="toggleCineNewsTray()" aria-label="Close interests">✕</button></div><div id="cineNewsInterestTray" class="cinews-interest-tray"></div></section></header>
 <div id="feed"></div>
@@ -947,6 +985,17 @@ var interests=document.getElementById("headerInterests");if(interests)interests.
 $("nav").innerHTML='<div class="'+(w==="s"?"on":"")+'" onclick="navigateMainTab(\'s\')">'+IC.search+'Search</div><div class="'+(w==="n"?"on":"")+'" onclick="navigateMainTab(\'n\')"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Cine News</div><div class="'+(w==="h"?"on":"")+'" onclick="navigateMainTab(\'h\')">'+IC.home+'Home</div><div class="'+(w==="t"?"on":"")+'" onclick="navigateMainTab(\'t\')"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM3 8l2-5h16l-2 5M8 3l3 5M15 3l3 5"/></svg>Trailer</div><div class="'+(w==="p"?"on":"")+'" onclick="navigateMainTab(\'p\')">'+IC.user+'Profile</div>';
 }
 
+var savedHomeMovies=load("cinereviews_saved_movies",[]);
+function homeMovieSaveKey(m){return String(m.tmdbId||m.id||m.t||"");}
+function isHomeMovieSaved(m){var key=homeMovieSaveKey(m);return savedHomeMovies.some(function(x){return String(x.key)===key;});}
+function toggleHomeMovieSave(i,button){
+  var m=movies[i];if(!m)return;
+  var key=homeMovieSaveKey(m),at=savedHomeMovies.findIndex(function(x){return String(x.key)===key;});
+  if(at>=0)savedHomeMovies.splice(at,1);
+  else savedHomeMovies.unshift({key:key,id:m.id,title:m.t,type:m.type||"movie",year:m.yr||"",image:m.img||"",genres:m.g||"",savedAt:Date.now()});
+  save("cinereviews_saved_movies",savedHomeMovies);
+  if(button){var active=isHomeMovieSaved(m);button.textContent=active?"✓ Saved":"＋ Save";button.classList.toggle("is-saved",active);}
+}
 function lineHtml(i){
 var r=rlist(i),left;
 if(picking===i){
@@ -955,7 +1004,7 @@ left='<div class="pick"><span class="muted" style="margin-right:5px">Your rating
 }else{
 left='<button class="act" onclick="startPick('+i+')">'+IC.star+(r.length?avgNum(i).toFixed(1)+' · '+short(r.length):'Rate')+'</button>';
 }
-return left+(picking===i?'':'<button class="act" onclick="movie('+i+')">'+IC.comment+short(commentCount(i))+'</button><button class="act'+(fireOn(i)?' on':'')+'" onclick="toggleFire('+i+')">'+ '🔥 Hype '+short(fireList(i).length)+'</button><div class="sp"></div><button class="act" onclick="share('+i+')">'+IC.share+'</button>');
+return left+(picking===i?'':'<button class="act" onclick="movie('+i+')">'+IC.comment+short(commentCount(i))+'</button><div class="sp"></div><button class="act" onclick="share('+i+')">'+IC.share+'</button>');
 }
 function refreshLine(i){var e=$("line"+i);if(e)e.innerHTML=lineHtml(i);}
 function startPick(i){
@@ -993,7 +1042,7 @@ series.forEach(function(s){if(!movies.some(function(m){return m.id===s.id;}))mov
 renderHomeFilterOptions();
 var film=movies.filter(function(m){return m.type!=="series";}),shows=movies.filter(function(m){return m.type==="series";});
 function rail(title,arr){return '<div class="sec">'+title+'</div><div class="tr">'+arr.slice(0,30).map(function(m){return '<div class="tc" onclick="movieById(\''+m.id+'\')"><div class="tp" style="'+bgp(m.img)+'"></div><div class="tc-copy"><button type="button" class="home-tile-title" onclick="event.stopPropagation();movieById(\''+m.id+'\')">'+esc(m.t)+'</button></div></div>';}).join('')+'</div>'; }
-function posts(list){return list.slice(0,40).map(function(m){var i=movies.indexOf(m);return '<div class="post"><div class="top"><div class="l"><button type="button" class="home-post-title" onclick="movie('+i+')">'+esc(m.t)+'</button><div>'+esc(m.g)+'</div></div><div class="r"><small>'+(m.type==="series"?'Series':'IMDb')+'</small>'+esc(String(m.imdbRating||m.yr||"—"))+'</div></div><div class="poster" style="'+bgp(m.img)+'" onclick="movie('+i+')">'+(m.img?'':esc(m.t))+'</div><div class="line" id="line'+i+'">'+lineHtml(i)+'</div></div>';}).join('');}
+function posts(list){return list.slice(0,40).map(function(m){var i=movies.indexOf(m);return '<div class="post"><div class="top"><div class="l"><button type="button" class="home-post-title" onclick="movie('+i+')">'+esc(m.t)+'</button><div>'+esc(m.g)+'</div></div><div class="r"><button type="button" class="home-save'+(isHomeMovieSaved(m)?' is-saved':'')+'" onclick="event.stopPropagation();toggleHomeMovieSave('+i+',this)">'+(isHomeMovieSaved(m)?'✓ Saved':'＋ Save')+'</button><small>'+(m.type==="series"?'Series':'IMDb')+'</small>'+esc(String(m.imdbRating||m.yr||"—"))+'</div></div><div class="poster" style="'+bgp(m.img)+'" onclick="movie('+i+')">'+(m.img?'':esc(m.t))+'</div><div class="line" id="line'+i+'">'+lineHtml(i)+'</div></div>';}).join('');}
 var countryName=homeFilterState.country!=="All countries"?homeFilterState.country:((me&&me.country)||"India");film=filterHomeItems(film);shows=filterHomeItems(shows);var combined=film.concat(shows).sort(function(a,b){return String(b.d||"").localeCompare(String(a.d||""));});var html=rail("Trending / Popular in "+countryName,combined);
 html+='<div class="sec">Movie reviews</div>'+posts(film);
 html+='<div class="sec">Series reviews</div>'+posts(shows);
